@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket #{{ ticket.id }} - Support{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <!-- Back Button -->
+            <a href="{{ url_for('support') }}" class="btn btn-outline-secondary mb-3">
+                <i class="fas fa-arrow-left me-2"></i>Back to Support
+            </a>
+
+            <!-- Ticket Header -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap">
+                        <div class="mb-2">
+                            <h5 class="mb-1">
+                                <i class="fas fa-ticket-alt me-2"></i>
+                                Ticket #{{ ticket.id }}: {{ ticket.subject }}
+                            </h5>
+                            <small class="text-muted">
+                                Created {{ ticket.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                            </small>
+                        </div>
+                        <div>
+                            {% if ticket.status == 'open' %}
+                                <span class="badge bg-primary">Open</span>
+                            {% elif ticket.status == 'in_progress' %}
+                                <span class="badge bg-warning">In Progress</span>
+                            {% elif ticket.status == 'resolved' %}
+                                <span class="badge bg-success">Resolved</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Closed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if ticket.assigned_to %}
+                    <div class="mt-2">
+                        <small class="text-success">
+                            <i class="fas fa-user-check"></i> Assigned to Admin
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="card shadow-sm mb-3">
+                <div class="card-body p-0">
+                    <!-- Messages Container -->
+                    <div id="messagesContainer" class="p-3" style="height: 500px; overflow-y: auto;">
+                        {% for message in messages %}
+                        <div class="message-item mb-3 {% if message.is_bot %}bot-message{% elif message.user_id == current_user.id %}user-message{% else %}admin-message{% endif %}">
+                            <div class="d-flex {% if message.user_id == current_user.id %}justify-content-end{% endif %}">
+                                <div class="message-bubble {% if message.is_bot %}bg-light{% elif message.user_id == current_user.id %}bg-primary text-white{% else %}bg-success text-white{% endif %} p-3 rounded-3" style="max-width: 75%;">
+                                    <div class="d-flex align-items-center mb-1">
+                                        {% if message.is_bot %}
+                                            <i class="fas fa-robot me-2"></i>
+                                            <strong>AI Assistant</strong>
+                                        {% elif message.user_id == current_user.id %}
+                                            <i class="fas fa-user me-2"></i>
+                                            <strong>You</strong>
+                                        {% else %}
+                                            <i class="fas fa-user-tie me-2"></i>
+                                            <strong>Support Team</strong>
+                                        {% endif %}
+                                        <small class="ms-auto opacity-75">
+                                            {{ message.created_at.strftime('%I:%M %p') }}
+                                        </small>
+                                    </div>
+                                    <div class="message-content">
+                                        {{ message.message|safe }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Message Input -->
+                    {% if ticket.status not in ['resolved', 'closed'] %}
+                    <div class="border-top p-3">
+                        <form method="POST" action="{{ url_for('send_support_message', ticket_id=ticket.id) }}" id="messageForm">
+                            <input type="hidden" name="action" id="messageAction" value="send">
+                            <div class="input-group">
+                                <textarea class="form-control" name="message" id="messageInput" 
+                                          placeholder="Type your message..." rows="2" required></textarea>
+                                <button type="submit" class="btn btn-primary" onclick="document.getElementById('messageAction').value='send'">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            {% if not ticket.assigned_to %}
+                            <div class="mt-2">
+                                <button type="submit" class="btn btn-sm btn-outline-success" 
+                                        onclick="event.preventDefault(); requestLiveAssistant();">
+                                    <i class="fas fa-user-tie me-1"></i>Request Live Assistant
+                                </button>
+                            </div>
+                            {% endif %}
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="border-top p-3 bg-light text-center">
+                        <p class="mb-0 text-muted">
+                            <i class="fas fa-lock me-2"></i>
+                            This ticket is {{ ticket.status }}. 
+                            {% if ticket.status == 'resolved' and not ticket.rating %}
+                            Please rate your experience below.
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Ticket Actions -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            {% if ticket.status == 'resolved' and not ticket.rating %}
+                            <h6 class="mb-2">Rate your experience:</h6>
+                            <form method="POST" action="{{ url_for('rate_support_ticket', ticket_id=ticket.id) }}" class="d-inline">
+                                <div class="btn-group" role="group">
+                                    <button type="submit" name="rating" value="1" class="btn btn-outline-warning">
+                                        <i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="submit" name="rating" value="2" class="btn btn-outline-warning">
+                                        <i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="submit" name="rating" value="3" class="btn btn-outline-warning">
+                                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="submit" name="rating" value="4" class="btn btn-outline-warning">
+                                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                    </button>
+                                    <button type="submit" name="rating" value="5" class="btn btn-outline-warning">
+                                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                    </button>
+                                </div>
+                            </form>
+                            {% elif ticket.rating %}
+                            <div>
+                                <strong>Your Rating:</strong>
+                                {% for i in range(ticket.rating) %}
+                                <i class="fas fa-star text-warning"></i>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if ticket.status not in ['resolved', 'closed'] %}
+                        <form method="POST" action="{{ url_for('resolve_support_ticket', ticket_id=ticket.id) }}" 
+                              onsubmit="return confirm('Mark this ticket as resolved?');">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check me-2"></i>Mark as Resolved
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-scroll to bottom of messages
+window.addEventListener('DOMContentLoaded', function() {
+    const messagesContainer = document.getElementById('messagesContainer');
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+});
+
+// Request live assistant
+function requestLiveAssistant() {
+    if (confirm('Request a live assistant? An admin will be notified and take over the conversation.')) {
+        const form = document.getElementById('messageForm');
+        document.getElementById('messageAction').value = 'request_live';
+        document.getElementById('messageInput').value = '[User requested live assistant]';
+        form.submit();
+    }
+}
+
+// Auto-resize textarea
+document.getElementById('messageInput')?.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = (this.scrollHeight) + 'px';
+});
+</script>
+
+<style>
+.message-bubble {
+    word-wrap: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.user-message .message-bubble {
+    border-bottom-right-radius: 0.25rem !important;
+}
+
+.bot-message .message-bubble,
+.admin-message .message-bubble {
+    border-bottom-left-radius: 0.25rem !important;
+}
+
+#messagesContainer {
+    background: linear-gradient(to bottom, #f8f9fa 0%, #ffffff 100%);
+}
+
+@media (max-width: 768px) {
+    #messagesContainer {
+        height: 400px;
+    }
+    
+    .message-bubble {
+        max-width: 85% !important;
+        font-size: 0.9rem;
+    }
+    
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+}
+</style>
+{% endblock %}

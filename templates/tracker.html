@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-chart-line me-2"></i>Progress Tracker
+    </h1>
+</div>
+
+{% if application %}
+    <div class="card mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-pink">
+                Application #{{ application.id }} - {{ application.program }}
+            </h5>
+            <span class="badge {% if application.status == 'approved' %}bg-success{% elif application.status == 'rejected' %}bg-danger{% elif application.status == 'under_review' %}bg-warning{% else %}bg-secondary{% endif %}">{{ application.status|title }}</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- New, accurate Progress Bar -->
+                    <div class="mb-4">
+                        <label class="form-label"><strong>Document Submission Progress:</strong></label>
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-pink" role="progressbar" 
+                                 style="width: {{ progress_percentage }}%;" 
+                                 aria-valuenow="{{ progress_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                {{ "%.0f"|format(progress_percentage) }}%
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small>0%</small>
+                            <small>100%</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                     <p><strong>Applied on:</strong><br>{{ application.created_at.strftime('%B %d, %Y') }}</p>
+                     <p><strong>Last updated:</strong><br>{{ application.updated_at.strftime('%B %d, %Y') }}</p>
+                </div>
+            </div>
+
+            <!-- Document Checklist -->
+            <div class="mt-4">
+                <h6 class="text-pink">Required Documents</h6>
+                <ul class="list-group">
+                    {% for doc in documents_status %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ doc.name }}
+                        {% if doc.status == 'Submitted' %}
+                            {% if doc.approval_status == 'approved' %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Approved</span>
+                            {% elif doc.approval_status == 'rejected' %}
+                                <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Rejected</span>
+                            {% else %}
+                                <span class="badge bg-warning"><i class="fas fa-hourglass-half me-1"></i>Pending Review</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-secondary"><i class="fas fa-exclamation-circle me-1"></i>Missing</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% if application.remarks %}
+            <div class="mt-4 alert alert-info">
+                <strong><i class="fas fa-info-circle me-2"></i>Admin Remarks:</strong>
+                <p class="mb-0">{{ application.remarks }}</p>
+            </div>
+            {% endif %}
+
+            <div class="mt-4 text-end">
+                <a href="{{ url_for('application_details', application_id=application.id) }}" 
+                   class="btn btn-outline-pink btn-sm">
+                    <i class="fas fa-eye me-1"></i>View Full Details
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Application Timeline -->
+    <div class="card mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 text-pink">
+                <i class="fas fa-timeline me-2"></i>Application Timeline
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="timeline">
+                {% for step in timeline_steps %}
+                <div class="timeline-item {% if step.status == 'completed' %}completed{% elif step.status == 'in_progress' %}in-progress{% elif step.status == 'rejected' %}rejected{% else %}pending{% endif %}">
+                    <div class="timeline-marker">
+                        {% if step.status == 'completed' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% elif step.status == 'in_progress' %}
+                            <i class="fas fa-spinner fa-spin"></i>
+                        {% elif step.status == 'rejected' %}
+                            <i class="fas fa-times-circle"></i>
+                        {% else %}
+                            <i class="fas fa-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="timeline-content">
+                        <h6>{{ step.name }}</h6>
+                        {% if step.date %}
+                        <small class="text-muted">{{ step.date.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">No Application Found</h4>
+            <p class="text-muted mb-4">You haven't submitted a scholarship application yet.</p>
+            <a href="{{ url_for('apply') }}" class="btn btn-pink">
+                <i class="fas fa-plus me-2"></i>Apply Now
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<style>
+/* Timeline Styles */
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+
+.timeline-item {
+    position: relative;
+    padding-left: 60px;
+    padding-bottom: 30px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 30px;
+    bottom: -10px;
+    width: 2px;
+    background: #ddd;
+}
+
+.timeline-item:last-child::before {
+    display: none;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #999;
+}
+
+.timeline-item.completed .timeline-marker {
+    background: #28a745;
+    border-color: #28a745;
+    color: #fff;
+}
+
+.timeline-item.in-progress .timeline-marker {
+    background: #ffc107;
+    border-color: #ffc107;
+    color: #fff;
+}
+
+.timeline-item.rejected .timeline-marker {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: #fff;
+}
+
+.timeline-item.pending .timeline-marker {
+    background: #fff;
+    border-color: #ddd;
+    color: #999;
+}
+
+.timeline-content h6 {
+    margin: 0;
+    font-weight: 600;
+    color: #333;
+}
+
+.timeline-item.completed .timeline-content h6 {
+    color: #28a745;
+}
+
+.timeline-item.in-progress .timeline-content h6 {
+    color: #ffc107;
+}
+
+.timeline-item.rejected .timeline-content h6 {
+    color: #dc3545;
+}
+</style>
+
+{% endblock %}

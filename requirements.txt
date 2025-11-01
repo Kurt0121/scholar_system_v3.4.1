@@ -1,0 +1,87 @@
+# Core Flask Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+Jinja2==3.1.2
+itsdangerous==2.1.2
+click==8.1.7
+
+# Flask Extensions
+Flask-SQLAlchemy==3.0.5
+Flask-Login==0.6.3
+Flask-WTF==1.1.1
+Flask-SocketIO==5.3.6
+Flask-Limiter==4.0.0
+Flask-Caching==2.3.1
+
+# Form Handling & Validation
+WTForms==3.0.1
+email-validator==2.0.0
+idna==3.4
+
+# Database
+SQLAlchemy==2.0.21
+
+# Image Processing
+Pillow==10.0.0
+# Use headless version for PythonAnywhere (no GUI dependencies)
+opencv-python-headless==4.8.1.78
+numpy==1.24.3
+
+# QR Code Generation & Scanning
+qrcode==7.4.2
+# Note: pyzbar is optional - requires system libraries (libzbar)
+# Comment out if deployment fails on PythonAnywhere
+# pyzbar==0.1.9
+
+# Document Generation
+reportlab==4.4.4
+openpyxl==3.1.5
+et-xmlfile==1.1.0
+
+# Utilities
+python-dotenv==1.0.0
+python-dateutil==2.8.2
+requests==2.32.5
+urllib3==2.0.7
+certifi==2023.7.22
+charset-normalizer==3.3.0
+
+# WebSocket Support
+python-socketio==5.9.0
+python-engineio==4.7.1
+bidict==0.22.1
+simple-websocket==1.0.0
+wsproto==1.2.0
+h11==0.14.0
+
+# Caching & Redis (Optional - for production)
+# redis==5.0.1
+# hiredis==2.2.3
+
+# Security
+cryptography==41.0.4
+
+# Web Server (Production)
+gunicorn==21.2.0
+
+# Docker (Optional - only if using containers)
+# docker==7.1.0
+
+# Rate Limiting Dependencies
+limits==3.6.0
+typing-extensions==4.8.0
+
+# Async Support
+greenlet==3.0.0
+
+# Markup Safe (Jinja2 dependency)
+MarkupSafe==2.1.3
+
+# Additional Dependencies
+blinker==1.6.3
+packaging==23.2
+six==1.16.0
+
+# Packaging
+setuptools>=65.0.0
+wheel>=0.38.0

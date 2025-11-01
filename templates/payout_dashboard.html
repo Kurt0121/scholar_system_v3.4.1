@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Payout Dashboard - Scholar ng Bayan{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        Today's Payout Dashboard - {{ today.strftime('%B %d, %Y') }}
+                    </h4>
+                    <div>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm me-2">
+                            <i class="fas fa-arrow-left me-1"></i>Dashboard
+                        </a>
+                        <a href="{{ url_for('payout_history') }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-history me-1"></i>History
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if batch_payouts %}
+                        {% for batch_name, payouts in batch_payouts.items() %}
+                        <div class="mb-4">
+                            <h5 class="text-primary border-bottom pb-2">
+                                <i class="fas fa-users me-2"></i>{{ batch_name }}
+                                <span class="badge bg-secondary ms-2">{{ payouts|length }} scholars</span>
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Scholar Name</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Valid Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for payout in payouts %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ payout.name }}</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-success">₱{{ "%.2f"|format(payout.amount) }}</span>
+                                            </td>
+                                            <td>
+                                                {% if payout.status == 'pending' %}
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-clock me-1"></i>Pending
+                                                    </span>
+                                                {% elif payout.status == 'completed' %}
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check me-1"></i>Completed
+                                                    </span>
+                                                {% elif payout.status == 'cancelled' %}
+                                                    <span class="badge bg-danger">
+                                                        <i class="fas fa-times me-1"></i>Cancelled
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ payout.valid_date.strftime('%B %d, %Y') }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No payouts scheduled for today</h5>
+                            <p class="text-muted">Payout QR codes are generated when grades are approved for payout announcements.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Scanner Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>QR Code Scanner
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="qrInput" class="form-label">Enter QR Code Data</label>
+                                <input type="text" class="form-control" id="qrInput" placeholder="Scan or enter QR code data">
+                                <div class="form-text">For testing: Use format - payout_[user_id]_[announcement_id]_[date]</div>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="scanBtn">
+                                <i class="fas fa-search me-1"></i>Process QR Code
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <div id="scanResult" class="alert" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('#scanBtn').click(function() {
+        const qrData = $('#qrInput').val().trim();
+        if (!qrData) {
+            showResult('Please enter QR code data', 'warning');
+            return;
+        }
+
+        $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Processing...');
+
+        $.post('/api/scan_payout_qr', { qr_data: qrData }, function(data) {
+            if (data.success) {
+                showResult(`<strong>Success!</strong> Payout completed for ${data.user} - ₱${data.amount}`, 'success');
+                $('#qrInput').val('');
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                showResult(data.message, 'danger');
+            }
+        }).fail(function() {
+            showResult('Error processing QR code', 'danger');
+        }).always(function() {
+            $('#scanBtn').prop('disabled', false).html('<i class="fas fa-search me-1"></i>Process QR Code');
+        });
+    });
+
+    function showResult(message, type) {
+        const resultDiv = $('#scanResult');
+        resultDiv.removeClass('alert-success alert-danger alert-warning')
+                 .addClass(`alert-${type}`)
+                 .html(message)
+                 .show();
+    }
+
+    // Auto-focus QR input
+    $('#qrInput').focus();
+});
+</script>
+{% endblock %}

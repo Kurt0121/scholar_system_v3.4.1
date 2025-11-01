@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>{% block title %}Scholar ng Bayan - She Cares {% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #e91e63;
+            --light-pink: #f8bbd9;
+            --dark-pink: #ad1457;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        .bg-pink {
+            background-color: var(--primary-pink) !important;
+        }
+
+        .text-pink {
+            color: var(--primary-pink) !important;
+        }
+
+        .border-pink {
+            border-color: var(--primary-pink) !important;
+        }
+
+        .btn-pink {
+            background-color: var(--primary-pink);
+            border-color: var(--primary-pink);
+            color: white;
+        }
+
+        .btn-pink:hover {
+            background-color: var(--dark-pink);
+            border-color: var(--dark-pink);
+            color: white;
+        }
+
+        .btn-outline-pink {
+            color: var(--primary-pink);
+            border-color: var(--primary-pink);
+        }
+
+        .btn-outline-pink:hover {
+            background-color: var(--primary-pink);
+            border-color: var(--primary-pink);
+            color: white;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .navbar-brand {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .brand-main {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .brand-sub {
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
+
+        .card {
+            transition: transform 0.2s ease-in-out;
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .quick-action-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.15);
+        }
+
+        .sidebar {
+            min-height: calc(100vh - 76px);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .sidebar .nav-link {
+            color: #fff;
+            padding: 12px 20px;
+            margin: 2px 0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #f8bbd9 0%, #e91e63 100%);
+            border-radius: 15px;
+        }
+
+        .stat-card {
+            border-left: 4px solid;
+        }
+
+        .stat-card.primary {
+            border-left-color: var(--primary-pink);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.info {
+            border-left-color: var(--info);
+        }
+
+        .message-item.unread {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary-pink);
+        }
+
+        .announcement-pinned {
+            border-left: 4px solid var(--warning) !important;
+        }
+
+        .progress-bar-pink {
+            background-color: var(--primary-pink);
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(233, 30, 99, 0.05);
+        }
+
+        .badge-pink {
+            background-color: var(--primary-pink);
+            color: white;
+        }
+
+        .pagination .page-link {
+            color: var(--primary-pink);
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-pink);
+            border-color: var(--primary-pink);
+        }
+
+        /* Mayor Photo Styles */
+        .mayor-photo {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .mayor-photo-container {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #f8bbd9 0%, #e91e63 100%);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        /* ============================================
+           MOBILE RESPONSIVE STYLES
+           ============================================ */
+        
+        /* Small devices (phones, less than 768px) */
+        @media (max-width: 767.98px) {
+            /* Typography adjustments - comfortable sizes */
+            body {
+                font-size: 15px;
+            }
+            
+            h1, .h1 {
+                font-size: 2rem;
+            }
+            
+            h2, .h2 {
+                font-size: 1.65rem;
+            }
+            
+            h3, .h3 {
+                font-size: 1.35rem;
+            }
+            
+            h4, .h4 {
+                font-size: 1.15rem;
+            }
+            
+            h5, .h5 {
+                font-size: 1.05rem;
+            }
+            
+            /* Navbar mobile */
+            .navbar-brand {
+                font-size: 0.95rem;
+            }
+            
+            .brand-main {
+                font-size: 1.1rem;
+            }
+            
+            .brand-sub {
+                font-size: 0.7rem;
+            }
+            
+            .navbar-nav {
+                padding: 10px 0;
+            }
+            
+            .nav-link {
+                padding: 10px 15px !important;
+                font-size: 1rem;
+            }
+            
+            /* Container padding */
+            .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            /* Cards mobile */
+            .card {
+                margin-bottom: 15px;
+            }
+            
+            .card-body {
+                padding: 15px;
+            }
+            
+            .card-header {
+                padding: 10px 15px;
+                font-size: 1.05rem;
+            }
+            
+            /* Quick action cards */
+            .quick-action-card {
+                margin-bottom: 15px;
+            }
+            
+            .quick-action-card .card-body {
+                padding: 20px 15px;
+            }
+            
+            .quick-action-card i {
+                font-size: 2rem !important;
+                margin-bottom: 10px !important;
+            }
+            
+            .quick-action-card h4 {
+                font-size: 1.1rem;
+            }
+            
+            .quick-action-card p {
+                font-size: 0.85rem;
+            }
+            
+            /* Hero section mobile */
+            .hero-section {
+                padding: 20px !important;
+                border-radius: 10px;
+            }
+            
+            .hero-section h1 {
+                font-size: 1.5rem !important;
+            }
+            
+            .hero-section .h5 {
+                font-size: 0.9rem !important;
+            }
+            
+            /* Mayor photo mobile */
+            .mayor-photo {
+                width: 120px !important;
+                height: 120px !important;
+                border-width: 3px !important;
+            }
+            
+            .mayor-photo-container {
+                padding: 15px !important;
+            }
+            
+            /* Buttons mobile - ensure minimum touch target size */
+            .btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .btn-lg {
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-height: 48px;
+            }
+            
+            .btn-sm {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+                min-height: 38px;
+            }
+            
+            /* Button groups on mobile */
+            .btn-group .btn {
+                min-height: auto;
+                padding: 8px 12px;
+            }
+            
+            /* Tables mobile - scroll horizontally */
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .table {
+                font-size: 0.85rem;
+                min-width: 600px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px;
+                white-space: nowrap;
+            }
+            
+            /* Forms mobile */
+            .form-label {
+                font-size: 0.95rem;
+                margin-bottom: 5px;
+            }
+            
+            .form-control,
+            .form-select {
+                font-size: 1rem;
+                padding: 10px;
+            }
+            
+            .input-group-text {
+                font-size: 0.95rem;
+                padding: 10px;
+            }
+            
+            /* Badges mobile */
+            .badge {
+                font-size: 0.75rem;
+                padding: 4px 8px;
+            }
+            
+            /* Alert messages mobile */
+            .alert {
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+            
+            /* Modal mobile */
+            .modal-dialog {
+                margin: 10px;
+            }
+            
+            .modal-header {
+                padding: 12px 15px;
+            }
+            
+            .modal-body {
+                padding: 15px;
+            }
+            
+            .modal-footer {
+                padding: 12px 15px;
+            }
+            
+            /* Dropdown menu mobile */
+            .dropdown-menu {
+                font-size: 0.9rem;
+                min-width: 200px;
+            }
+            
+            .dropdown-item {
+                padding: 10px 15px;
+            }
+            
+            /* Progress bar mobile */
+            .progress {
+                height: 20px;
+            }
+            
+            /* Footer mobile */
+            footer {
+                font-size: 0.85rem;
+                padding: 20px 0;
+            }
+            
+            footer .row > div {
+                text-align: center !important;
+                margin-bottom: 15px;
+            }
+            
+            /* Spacing utilities mobile */
+            .mt-5, .my-5 {
+                margin-top: 2rem !important;
+            }
+            
+            .mb-5, .my-5 {
+                margin-bottom: 2rem !important;
+            }
+            
+            .pt-5, .py-5 {
+                padding-top: 2rem !important;
+            }
+            
+            .pb-5, .py-5 {
+                padding-bottom: 2rem !important;
+            }
+            
+            /* Hide elements on mobile */
+            .d-mobile-none {
+                display: none !important;
+            }
+            
+            /* Image responsive */
+            img {
+                max-width: 100%;
+                height: auto;
+            }
+            
+            /* Text alignment mobile */
+            .text-md-end {
+                text-align: center !important;
+            }
+        }
+        
+        /* Extra small devices (phones in portrait, less than 576px) */
+        @media (max-width: 575.98px) {
+            .brand-main {
+                font-size: 0.85rem;
+            }
+            
+            .brand-sub {
+                font-size: 0.6rem;
+            }
+            
+            .container {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .card-body {
+                padding: 12px;
+            }
+            
+            h1, .h1 {
+                font-size: 1.5rem;
+            }
+            
+            h2, .h2 {
+                font-size: 1.3rem;
+            }
+            
+            .btn {
+                font-size: 0.85rem;
+                padding: 7px 14px;
+            }
+            
+            .table {
+                font-size: 0.75rem;
+            }
+            
+            .mayor-photo {
+                width: 100px !important;
+                height: 100px !important;
+            }
+        }
+        
+        /* Tablet landscape and up */
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            .brand-main {
+                font-size: 1.1rem;
+            }
+            
+            .brand-sub {
+                font-size: 0.75rem;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .mayor-photo {
+                width: 150px !important;
+                height: 150px !important;
+            }
+        }
+        
+        /* Touch-friendly improvements */
+        @media (hover: none) and (pointer: coarse) {
+            /* Larger tap targets for touch */
+            .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .nav-link {
+                min-height: 44px;
+            }
+            
+            .dropdown-item {
+                min-height: 44px;
+            }
+            
+            /* Remove hover effects on touch devices */
+            .card:hover {
+                transform: none;
+            }
+            
+            .quick-action-card:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-pink shadow">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <span class="brand-main">
+                    <i class="fas fa-graduation-cap me-2"></i>
+                    Scholar ng Bayan
+                </span>
+                <span class="brand-sub">She Cares 💗 - General Tinio</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'announcements' }}"
+                            href="{{ url_for('announcements') }}">
+                            <i class="fas fa-bullhorn me-1"></i>Announcements
+                        </a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}"
+                            href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'messages' }}"
+                            href="{{ url_for('messages') }}">
+                            <i class="fas fa-envelope me-1"></i>Messages
+                            {% set unread_count = current_user.get_unread_messages_count() %}
+                            {% if unread_count > 0 %}
+                            <span class="badge bg-danger ms-1">{{ unread_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {% if current_user.batch %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'group_chat' }}"
+                            href="{{ url_for('group_chat', batch_id=current_user.batch_id) }}">
+                            <i class="fas fa-users me-1"></i>Group Chat
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if current_user.role != 'super_admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'support' }}"
+                            href="{{ url_for('support') }}">
+                            <i class="fas fa-headset me-1"></i>Support
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if current_user.role in ['super_admin', 'admin'] %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {{ 'active' if request.endpoint and request.endpoint.startswith('admin') }}"
+                            href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cogs me-1"></i>Admin
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item {{ 'active' if request.endpoint == 'manage_applications' }}"
+                                    href="{{ url_for('manage_applications') }}">Manage Applications</a></li>
+                            <li><a class="dropdown-item {{ 'active' if request.endpoint == 'manage_users' }}"
+                                    href="{{ url_for('manage_users') }}">Manage Users</a></li>
+                            <li><a class="dropdown-item {{ 'active' if request.endpoint == 'manage_batches' }}"
+                                    href="{{ url_for('manage_batches') }}">Manage Batches</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item {{ 'active' if request.endpoint == 'payout_scan' }}"
+                                    href="{{ url_for('payout_scan') }}">Payout Scanner</a></li>
+                            <li><a class="dropdown-item {{ 'active' if request.endpoint == 'payout_history' }}"
+                                    href="{{ url_for('payout_history') }}">Payout History</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item {{ 'active' if request.endpoint == 'admin_support' }}"
+                                    href="{{ url_for('admin_support') }}">Support Management</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <img src="{{ url_for('static', filename='uploads/profiles/' + current_user.profile_pic) }}"
+                                alt="Profile" class="rounded-circle me-1" width="30" height="30"
+                                onerror="this.src='{{ url_for('static', filename='img/pfp.jpg') }}'">
+                            {{ current_user.first_name }}
+                            {% if current_user.role in ['admin', 'super_admin'] %}
+                            <span class="badge bg-warning ms-1">{{ current_user.role|title }}</span>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">
+                                    <i class="fas fa-user me-2"></i>Profile
+                                </a></li>
+                            {% if current_user.role == 'admin' %}
+                            <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                                </a></li>
+                            {% endif %}
+                            {% if current_user.role == 'user' %}
+                            <li><a class="dropdown-item" href="{{ url_for('tracker') }}">
+                                    <i class="fas fa-chart-line me-2"></i>Progress Tracker
+                                </a></li>
+                            {% endif %}
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                </a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item d-flex align-items-center">
+                        <button class="btn btn-outline-light btn-sm ms-2" id="darkModeToggle" title="Toggle dark mode" style="height: 38px; display: flex; align-items: center;">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'login' }}" href="{{ url_for('login') }}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'register' }}"
+                            href="{{ url_for('register') }}">
+                            <i class="fas fa-user-plus me-1"></i>Register
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                <span>{{ message }}</span>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-pink">
+                        <i class="fas fa-graduation-cap me-2"></i>Scholar ng Bayan
+                    </h5>
+                    <p>General Tinio Digital Scholarship Management System</p>
+                    <p class="mb-0"><strong>She Cares 💗</strong> - Mayor Sherry Ann D. Boligay</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>&copy; 2024 Municipal Government of General Tinio, Nueva Ecija</p>
+                    <p>All rights reserved.</p>
+                    <div class="mt-2">
+                        <small class="text-muted">System Version: 3.5 | Powered by Flask</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+    <script>
+        // Dark mode toggle
+        document.addEventListener('DOMContentLoaded', function () {
+            const darkModeToggle = document.getElementById('darkModeToggle');
+            const htmlElement = document.documentElement;
+
+            // Check for saved theme or prefer-color-scheme
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            let currentTheme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            htmlElement.setAttribute('data-bs-theme', currentTheme);
+
+            if (darkModeToggle) {
+                updateDarkModeIcon(currentTheme);
+
+                darkModeToggle.addEventListener('click', function () {
+                    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+                    htmlElement.setAttribute('data-bs-theme', currentTheme);
+                    localStorage.setItem('theme', currentTheme);
+                    updateDarkModeIcon(currentTheme);
+                });
+            }
+
+            function updateDarkModeIcon(theme) {
+                if (!darkModeToggle) return;
+                const icon = darkModeToggle.querySelector('i');
+                if (theme === 'dark') {
+                    icon.className = 'fas fa-sun';
+                    darkModeToggle.classList.remove('btn-outline-light');
+                    darkModeToggle.classList.add('btn-warning');
+                } else {
+                    icon.className = 'fas fa-moon';
+                    darkModeToggle.classList.remove('btn-warning');
+                    darkModeToggle.classList.add('btn-outline-light');
+                }
+            }
+
+            // Auto-dismiss alerts after 5 seconds
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    if (alert) {
+                        const bsAlert = new bootstrap.Alert(alert);
+                        bsAlert.close();
+                    }
+                }, 5000);
+            });
+
+            // Quick action cards
+            document.querySelectorAll('.quick-action-card').forEach(card => {
+                card.addEventListener('click', function () {
+                    const url = this.getAttribute('data-url');
+                    if (url) {
+                        window.location.href = url;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

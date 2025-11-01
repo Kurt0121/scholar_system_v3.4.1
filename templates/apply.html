@@ -1,0 +1,419 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-edit me-2"></i>{% if edit_mode %}Edit{% else %}Scholarship{% endif %} Application
+    </h1>
+    {% if edit_mode %}
+    <a href="{{ url_for('application_details', application_id=application.id) }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Application Details
+    </a>
+    {% else %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+    {% endif %}
+</div>
+
+<!-- Application Progress -->
+<div class="card border-0 bg-light mb-4">
+    <div class="card-body">
+        <h6 class="text-pink mb-3">
+            <i class="fas fa-info-circle me-2"></i>Application Process
+        </h6>
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="bg-pink text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                     style="width: 50px; height: 50px;">
+                    <strong>1</strong>
+                </div>
+                <p class="mt-2 mb-0 small">Fill out the form</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                     style="width: 50px; height: 50px;">
+                    <strong>2</strong>
+                </div>
+                <p class="mt-2 mb-0 small">Submit documents</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                     style="width: 50px; height: 50px;">
+                    <strong>3</strong>
+                </div>
+                <p class="mt-2 mb-0 small">Review & approval</p>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="bg-secondary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                     style="width: 50px; height: 50px;">
+                    <strong>4</strong>
+                </div>
+                <p class="mt-2 mb-0 small">Receive assistance</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow">
+            <div class="card-header bg-pink text-white">
+                <h4 class="mb-0">Scholarship Application Form</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data" id="applicationForm">
+                    <!-- Personal Information -->
+                    <div class="mb-5">
+                        <h5 class="text-pink border-bottom pb-2 mb-4">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">First Name</label>
+                                    <input type="text" class="form-control" value="{{ current_user.first_name }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Last Name</label>
+                                    <input type="text" class="form-control" value="{{ current_user.last_name }}{% if current_user.name_extension %} {{ current_user.name_extension }}{% endif %}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Birthdate</label>
+                                    <input type="text" class="form-control" value="{{ current_user.birthdate }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Contact Number</label>
+                                    <input type="text" class="form-control" value="{{ current_user.contact_number }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Address</label>
+                            <textarea class="form-control" rows="2" readonly>{{ format_address(current_user) }}</textarea>
+                        </div>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            To update your personal information, please visit your 
+                            <a href="{{ url_for('profile') }}" class="alert-link">profile page</a>.
+                        </div>
+                    </div>
+
+                    <!-- Educational Information -->
+                    <div class="mb-5">
+                        <h5 class="text-pink border-bottom pb-2 mb-4">
+                            <i class="fas fa-graduation-cap me-2"></i>Educational Information
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="program" class="form-label fw-bold">Scholarship Program <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="program" name="program" required>
+                                        <option value="">Select Program...</option>
+                                        {% for program in programs %}
+                                        <option value="{{ program }}" {% if edit_mode and application.program == program %}selected{% endif %}>{{ program }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="school" class="form-label fw-bold">School/Institution <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="school" name="school"
+                                           placeholder="Enter school name" value="{% if edit_mode %}{{ application.school }}{% endif %}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="school_address" class="form-label fw-bold">School Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="school_address" name="school_address"
+                                   rows="2" placeholder="Enter complete school address" required>{% if edit_mode %}{{ application.school_address }}{% endif %}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="school_type" class="form-label fw-bold">School Type <span class="text-danger">*</span></label>
+                            <select class="form-select" id="school_type" name="school_type" required>
+                                <option value="">Select School Type...</option>
+                                <option value="Public" {% if edit_mode and application.school_type == 'Public' %}selected{% endif %}>Public</option>
+                                <option value="Private" {% if edit_mode and application.school_type == 'Private' %}selected{% endif %}>Private</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="course" class="form-label fw-bold">Course/Program <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="course" name="course"
+                                           placeholder="Enter your course" value="{% if edit_mode %}{{ application.course }}{% endif %}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="year_level" class="form-label fw-bold">Year Level <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="year_level" name="year_level" required>
+                                        <option value="">Select Year Level...</option>
+                                        <option value="1st Year" {% if edit_mode and application.year_level == '1st Year' %}selected{% endif %}>1st Year</option>
+                                        <option value="2nd Year" {% if edit_mode and application.year_level == '2nd Year' %}selected{% endif %}>2nd Year</option>
+                                        <option value="3rd Year" {% if edit_mode and application.year_level == '3rd Year' %}selected{% endif %}>3rd Year</option>
+                                        <option value="4th Year" {% if edit_mode and application.year_level == '4th Year' %}selected{% endif %}>4th Year</option>
+                                        <option value="5th Year" {% if edit_mode and application.year_level == '5th Year' %}selected{% endif %}>5th Year</option>
+                                        <option value="Grade 11" {% if edit_mode and application.year_level == 'Grade 11' %}selected{% endif %}>Grade 11</option>
+                                        <option value="Grade 12" {% if edit_mode and application.year_level == 'Grade 12' %}selected{% endif %}>Grade 12</option>
+                                        <option value="1st Year College" {% if edit_mode and application.year_level == '1st Year College' %}selected{% endif %}>1st Year College</option>
+                                        <option value="2nd Year College" {% if edit_mode and application.year_level == '2nd Year College' %}selected{% endif %}>2nd Year College</option>
+                                        <option value="3rd Year College" {% if edit_mode and application.year_level == '3rd Year College' %}selected{% endif %}>3rd Year College</option>
+                                        <option value="4th Year College" {% if edit_mode and application.year_level == '4th Year College' %}selected{% endif %}>4th Year College</option>
+                                        <option value="5th Year College" {% if edit_mode and application.year_level == '5th Year College' %}selected{% endif %}>5th Year College</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="gpa" class="form-label fw-bold">GPA/General Average <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="gpa" name="gpa"
+                                   step="0.01" min="1.0" max="5.0" placeholder="e.g., 3.50" value="{% if edit_mode %}{{ application.gpa }}{% endif %}" required>
+                            <div class="form-text">Enter your GPA on a 1.0 - 5.0 scale (e.g., 1.00 for highest, 5.00 for lowest)</div>
+                        </div>
+                    </div>
+
+                    <!-- Family Information -->
+                    <div class="mb-5">
+                        <h5 class="text-pink border-bottom pb-2 mb-4">
+                            <i class="fas fa-home me-2"></i>Family Information
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="parent_name" class="form-label fw-bold">Parent/Guardian Name <span class="text-danger">*</span></label>
+                                    {% set guardian_full = (current_user.guardian_first_name ~ ' ' ~ (current_user.guardian_middle_name or '') ~ ' ' ~ (current_user.guardian_last_name or '')) | trim %}
+                                    {% set father_full = (current_user.father_first_name ~ ' ' ~ (current_user.father_middle_name or '') ~ ' ' ~ (current_user.father_last_name or '')) | trim %}
+                                    {% set mother_full = (current_user.mother_first_name ~ ' ' ~ (current_user.mother_middle_name or '') ~ ' ' ~ (current_user.mother_last_name or '')) | trim %}
+                                    {% set default_parent = guardian_full if current_user.guardian_first_name else father_full if current_user.father_first_name else mother_full %}
+                                    <input type="text" class="form-control" id="parent_name" name="parent_name" value="{% if edit_mode %}{{ default_parent }}{% else %}{{ default_parent }}{% endif %}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="parent_contact" class="form-label fw-bold">Parent/Guardian Contact <span class="text-danger">*</span></label>
+                                    {% set default_contact = current_user.guardian_contact if current_user.guardian_first_name else current_user.father_contact if current_user.father_first_name else current_user.mother_contact %}
+                                    <input type="text" class="form-control" id="parent_contact" name="parent_contact" value="{% if edit_mode %}{{ default_contact }}{% else %}{{ default_contact }}{% endif %}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="family_income" class="form-label fw-bold">Monthly Family Income <span class="text-danger">*</span></label>
+                            <select class="form-select" id="family_income" name="family_income" required>
+                                <option value="">Select Income Range...</option>
+                                <option value="Below 10,000" {% if edit_mode and application.family_income == 'Below 10,000' %}selected{% endif %}>Below ₱10,000</option>
+                                <option value="10,000 - 20,000" {% if edit_mode and application.family_income == '10,000 - 20,000' %}selected{% endif %}>₱10,000 - ₱20,000</option>
+                                <option value="20,000 - 30,000" {% if edit_mode and application.family_income == '20,000 - 30,000' %}selected{% endif %}>₱20,000 - ₱30,000</option>
+                                <option value="30,000 - 40,000" {% if edit_mode and application.family_income == '30,000 - 40,000' %}selected{% endif %}>₱30,000 - ₱40,000</option>
+                                <option value="40,000 - 50,000" {% if edit_mode and application.family_income == '40,000 - 50,000' %}selected{% endif %}>₱40,000 - ₱50,000</option>
+                                <option value="Above 50,000" {% if edit_mode and application.family_income == 'Above 50,000' %}selected{% endif %}>Above ₱50,000</option>
+                            </select>
+                            <div class="form-text">Please select the appropriate monthly family income range</div>
+                        </div>
+                    </div>
+
+                    <!-- Required Documents -->
+                    <div class="mb-5">
+                        <h5 class="text-pink border-bottom pb-2 mb-4">
+                            <i class="fas fa-file me-2"></i>Required Documents
+                        </h5>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {% if edit_mode %}
+                            You can upload new documents to replace existing ones. Leave fields empty to keep current documents.
+                            {% else %}
+                            Please upload clear scanned copies or photos of the following documents.
+                            {% endif %}
+                            Files should be in PDF, JPG, or PNG format and less than 5MB each.
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="class_card" class="form-label fw-bold">Class Card / Certificate of Grades {% if not edit_mode %}<span class="text-danger">*</span>{% endif %}</label>
+                                    <input type="file" class="form-control" id="class_card" name="class_card" accept=".pdf,.jpg,.jpeg,.png" {% if not edit_mode %}required{% endif %}>
+                                    {% if edit_mode %}
+                                    <div class="form-text">Current file: {% for doc in application.documents %}{% if doc.document_type == 'Class Card / Certificate of Grades' %}{{ doc.original_filename }}{% endif %}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="coe_cor" class="form-label fw-bold">Certificate of Employment / COR {% if not edit_mode %}<span class="text-danger">*</span>{% endif %}</label>
+                                    <input type="file" class="form-control" id="coe_cor" name="coe_cor" accept=".pdf,.jpg,.jpeg,.png" {% if not edit_mode %}required{% endif %}>
+                                    {% if edit_mode %}
+                                    <div class="form-text">Current file: {% for doc in application.documents %}{% if doc.document_type == 'Certificate of Employment / COR' %}{{ doc.original_filename }}{% endif %}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_card" class="form-label fw-bold">Identification Card {% if not edit_mode %}<span class="text-danger">*</span>{% endif %}</label>
+                                    <input type="file" class="form-control" id="id_card" name="id_card" accept=".pdf,.jpg,.jpeg,.png" {% if not edit_mode %}required{% endif %}>
+                                    {% if edit_mode %}
+                                    <div class="form-text">Current file: {% for doc in application.documents %}{% if doc.document_type == 'Identification Card' %}{{ doc.original_filename }}{% endif %}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="letter_of_intent" class="form-label fw-bold">Letter of Intent {% if not edit_mode %}<span class="text-danger">*</span>{% endif %}</label>
+                                    <input type="file" class="form-control" id="letter_of_intent" name="letter_of_intent" accept=".pdf,.jpg,.jpeg,.png" {% if not edit_mode %}required{% endif %}>
+                                    {% if edit_mode %}
+                                    <div class="form-text">Current file: {% for doc in application.documents %}{% if doc.document_type == 'Letter of Intent' %}{{ doc.original_filename }}{% endif %}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="id_picture" class="form-label fw-bold">2x2 ID Picture {% if not edit_mode %}<span class="text-danger">*</span>{% endif %}</label>
+                                    <input type="file" class="form-control" id="id_picture" name="id_picture" accept=".jpg,.jpeg,.png" {% if not edit_mode %}required{% endif %}>
+                                    {% if edit_mode %}
+                                    <div class="form-text">Current file: {% for doc in application.documents %}{% if doc.document_type == '2x2 ID Picture' %}{{ doc.original_filename }}{% endif %}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Declaration -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="declaration" name="declaration" required>
+                            <label class="form-check-label fw-bold" for="declaration">
+                                I hereby declare that all information provided in this application is true and correct to the best of my knowledge. 
+                                I understand that any false information may lead to disqualification from the scholarship program and 
+                                legal consequences as per applicable laws and regulations.
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-pink btn-lg py-3 fw-bold">
+                            <i class="fas fa-paper-plane me-2"></i>{% if edit_mode %}Update{% else %}Submit{% endif %} Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const applicationForm = document.getElementById('applicationForm');
+    const gpaInput = document.getElementById('gpa');
+    
+    // GPA validation
+    gpaInput.addEventListener('change', function() {
+        const gpa = parseFloat(this.value);
+        if (gpa < 1.0 || gpa > 5.0) {
+            alert('GPA must be between 1.0 and 5.0');
+            this.value = '';
+            this.focus();
+        }
+    });
+    
+    // File validation
+    const fileInputs = document.querySelectorAll('input[type="file"]');
+    fileInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    this.value = '';
+                    return;
+                }
+                
+                // Check file type
+                const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Please upload PDF, JPG, or PNG files only');
+                    this.value = '';
+                    return;
+                }
+            }
+        });
+    });
+    
+    // Form validation
+    applicationForm.addEventListener('submit', function(e) {
+        let isValid = true;
+        let errorMessage = '';
+        
+        // Check required fields
+        const requiredFields = applicationForm.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                errorMessage = 'Please fill in all required fields.';
+                field.focus();
+                return;
+            }
+        });
+        
+        // Check GPA
+        const gpa = parseFloat(gpaInput.value);
+        if (gpa < 1.0 || gpa > 5.0) {
+            isValid = false;
+            errorMessage = 'Please enter a valid GPA between 1.0 and 5.0.';
+            gpaInput.focus();
+        }
+        
+        // Check declaration
+        if (!document.getElementById('declaration').checked) {
+            isValid = false;
+            errorMessage = 'You must agree to the declaration to submit the application.';
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert(errorMessage);
+        }
+    });
+    
+    // Auto-save form data (basic implementation)
+    function autoSaveForm() {
+        const formData = {};
+        const inputs = applicationForm.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            if (input.name && input.type !== 'file') {
+                formData[input.name] = input.value;
+            }
+        });
+        localStorage.setItem('applicationFormData', JSON.stringify(formData));
+    }
+    
+    function loadFormData() {
+        const savedData = localStorage.getItem('applicationFormData');
+        if (savedData) {
+            const formData = JSON.parse(savedData);
+            Object.keys(formData).forEach(key => {
+                const input = applicationForm.querySelector(`[name="${key}"]`);
+                if (input && input.type !== 'file') {
+                    input.value = formData[key];
+                }
+            });
+        }
+    }
+    
+    // Auto-save on input change
+    applicationForm.addEventListener('input', autoSaveForm);
+    
+    // Load saved data on page load
+    loadFormData();
+    
+    // Clear saved data on form submit
+    applicationForm.addEventListener('submit', function() {
+        localStorage.removeItem('applicationFormData');
+    });
+});
+</script>
+{% endblock %}

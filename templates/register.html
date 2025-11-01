@@ -1,0 +1,646 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow border-0">
+            <div class="card-header bg-pink text-white text-center py-4">
+                <h3 class="mb-0"><i class="fas fa-user-plus me-2"></i>Create Account</h3>
+                <p class="mb-0 mt-2">Join Scholar ng Bayan today</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data" id="registerForm">
+                    {{ form.csrf_token }}
+                    <!-- Personal Information -->
+                    <h5 class="text-pink mb-4 border-bottom pb-2">
+                        <i class="fas fa-user me-2"></i>Personal Information
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label fw-bold">Username <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-user text-pink"></i></span>
+                                    <input type="text" class="form-control" id="username" name="username" 
+                                           value="{{ request.form.get('username', '') }}" placeholder="Choose a username" required>
+                                </div>
+                                <div class="form-text">3-20 characters, letters and numbers only</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-bold">Email Address <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-envelope text-pink"></i></span>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           value="{{ request.form.get('email', '') }}" placeholder="your@email.com" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="password" class="form-label fw-bold">Password <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-lock text-pink"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" 
+                                           placeholder="Create a password" required>
+                                </div>
+                                <div class="form-text">Minimum 6 characters</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label fw-bold">Confirm Password <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-lock text-pink"></i></span>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                           placeholder="Confirm your password" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label fw-bold">First Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-id-card text-pink"></i></span>
+                                    <input type="text" class="form-control" id="first_name" name="first_name" 
+                                           value="{{ request.form.get('first_name', '') }}" placeholder="Enter your first name" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label fw-bold">Last Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-id-card text-pink"></i></span>
+                                    <input type="text" class="form-control" id="last_name" name="last_name" 
+                                           value="{{ request.form.get('last_name', '') }}" placeholder="Enter your last name" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="middle_name" class="form-label fw-bold">Middle Name</label>
+                                <input type="text" class="form-control" id="middle_name" name="middle_name" 
+                                       value="{{ request.form.get('middle_name', '') }}" placeholder="Middle name (optional)">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name_extension" class="form-label fw-bold">Name Extension</label>
+                                <select class="form-select" id="name_extension" name="name_extension">
+                                    <option value="">None</option>
+                                    <option value="Jr." {% if request.form.get('name_extension') == 'Jr.' %}selected{% endif %}>Jr.</option>
+                                    <option value="Sr." {% if request.form.get('name_extension') == 'Sr.' %}selected{% endif %}>Sr.</option>
+                                    <option value="III" {% if request.form.get('name_extension') == 'III' %}selected{% endif %}>III</option>
+                                    <option value="IV" {% if request.form.get('name_extension') == 'IV' %}selected{% endif %}>IV</option>
+                                    <option value="V" {% if request.form.get('name_extension') == 'V' %}selected{% endif %}>V</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="birthdate" class="form-label fw-bold">Birthdate <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-calendar text-pink"></i></span>
+                                    <input type="date" class="form-control" id="birthdate" name="birthdate" 
+                                           value="{{ request.form.get('birthdate', '') }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="contact_number" class="form-label fw-bold">Contact Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-phone text-pink"></i></span>
+                                    <input type="tel" class="form-control" id="contact_number" name="contact_number" 
+                                           value="{{ request.form.get('contact_number', '') }}" placeholder="+63 912 345 6789" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="gender" class="form-label fw-bold">Gender <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-venus-mars text-pink"></i></span>
+                                    <select class="form-select" id="gender" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male" {% if request.form.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                                        <option value="Female" {% if request.form.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="civil_status" class="form-label fw-bold">Civil Status <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-heart text-pink"></i></span>
+                                    <select class="form-select" id="civil_status" name="civil_status" required>
+                                        <option value="">Select Civil Status</option>
+                                        <option value="Single" {% if request.form.get('civil_status') == 'Single' %}selected{% endif %}>Single</option>
+                                        <option value="Married" {% if request.form.get('civil_status') == 'Married' %}selected{% endif %}>Married</option>
+                                        <option value="Widowed" {% if request.form.get('civil_status') == 'Widowed' %}selected{% endif %}>Widowed</option>
+                                        <option value="Separated" {% if request.form.get('civil_status') == 'Separated' %}selected{% endif %}>Separated</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address Information -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="house_number" class="form-label fw-bold">House/Unit Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-home text-pink"></i></span>
+                                    <input type="text" class="form-control" id="house_number" name="house_number" 
+                                           value="{{ request.form.get('house_number', '') }}" placeholder="e.g., 123 or Unit 4B">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="street" class="form-label fw-bold">Street Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-road text-pink"></i></span>
+                                    <input type="text" class="form-control" id="street" name="street" 
+                                           value="{{ request.form.get('street', '') }}" placeholder="e.g., Main Street or Rizal Avenue">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="barangay" class="form-label fw-bold">Barangay <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-map-marker-alt text-pink"></i></span>
+                                    <input type="text" class="form-control" id="barangay" name="barangay" 
+                                           value="{{ request.form.get('barangay', '') }}" placeholder="barangay" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="municipality" class="form-label fw-bold">Municipality/City <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-city text-pink"></i></span>
+                                    <input type="text" class="form-control" id="municipality" name="municipality" 
+                                           value="{{ request.form.get('municipality', '') }}" placeholder="municipality/city" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="province" class="form-label fw-bold">Province <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-map text-pink"></i></span>
+                                    <input type="text" class="form-control" id="province" name="province" 
+                                           value="{{ request.form.get('province', '') }}" placeholder="province" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="profile_pic" class="form-label fw-bold">Profile Picture</label>
+                        <input type="file" class="form-control" id="profile_pic" name="profile_pic" 
+                               accept="image/*" onchange="previewImage(this)">
+                        <div class="form-text">Optional. Supported formats: JPG, PNG, GIF. Max size: 5MB</div>
+                        
+                        <div id="imagePreview" class="mt-2 text-center" style="display: none;">
+                            <img id="preview" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+                        </div>
+                    </div>
+
+                    <!-- Father's Information -->
+                    <h5 class="text-pink mb-4 border-bottom pb-2 mt-5">
+                        <i class="fas fa-user me-2"></i>Father's Information
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">First Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="father_first_name" 
+                                       value="{{ request.form.get('father_first_name', '') }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Middle Name</label>
+                                <input type="text" class="form-control" name="father_middle_name" 
+                                       value="{{ request.form.get('father_middle_name', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="father_last_name" 
+                                       value="{{ request.form.get('father_last_name', '') }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Occupation</label>
+                                <input type="text" class="form-control" name="father_occupation" 
+                                       value="{{ request.form.get('father_occupation', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Contact Number</label>
+                                <input type="text" class="form-control" name="father_contact" 
+                                       value="{{ request.form.get('father_contact', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mother's Information -->
+                    <h5 class="text-pink mb-4 border-bottom pb-2 mt-5">
+                        <i class="fas fa-user me-2"></i>Mother's Information
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">First Name</label>
+                                <input type="text" class="form-control" name="mother_first_name" 
+                                       value="{{ request.form.get('mother_first_name', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Middle Name</label>
+                                <input type="text" class="form-control" name="mother_middle_name" 
+                                       value="{{ request.form.get('mother_middle_name', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Last Name</label>
+                                <input type="text" class="form-control" name="mother_last_name" 
+                                       value="{{ request.form.get('mother_last_name', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Occupation</label>
+                                <input type="text" class="form-control" name="mother_occupation" 
+                                       value="{{ request.form.get('mother_occupation', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Contact Number</label>
+                                <input type="text" class="form-control" name="mother_contact" 
+                                       value="{{ request.form.get('mother_contact', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guardian's Information (Optional) -->
+                    <h5 class="text-pink mb-4 border-bottom pb-2 mt-5">
+                        <i class="fas fa-user me-2"></i>Guardian's Information (Optional)
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">First Name</label>
+                                <input type="text" class="form-control" name="guardian_first_name" 
+                                       value="{{ request.form.get('guardian_first_name', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Middle Name</label>
+                                <input type="text" class="form-control" name="guardian_middle_name" 
+                                       value="{{ request.form.get('guardian_middle_name', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Last Name</label>
+                                <input type="text" class="form-control" name="guardian_last_name" 
+                                       value="{{ request.form.get('guardian_last_name', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Occupation</label>
+                                <input type="text" class="form-control" name="guardian_occupation" 
+                                       value="{{ request.form.get('guardian_occupation', '') }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Contact Number</label>
+                                <input type="text" class="form-control" name="guardian_contact" 
+                                       value="{{ request.form.get('guardian_contact', '') }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Relationship</label>
+                                <input type="text" class="form-control" name="guardian_relationship" 
+                                       value="{{ request.form.get('guardian_relationship', '') }}" placeholder="e.g., Aunt, Uncle">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Siblings Information -->
+                    <h5 class="text-pink mb-4 border-bottom pb-2 mt-5">
+                        <i class="fas fa-users me-2"></i>Siblings Information
+                    </h5>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hasSiblings">
+                            <label class="form-check-label" for="hasSiblings">
+                                I have siblings
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="siblingFields" style="display: none;">
+                        <template id="siblingTemplate">
+                        <div class="sibling-entry border p-3 mb-3">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">First Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="sibling_first_name[]" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Middle Name</label>
+                                        <input type="text" class="form-control" name="sibling_middle_name[]">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Last Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="sibling_last_name[]" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Age <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" name="sibling_age[]" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">School</label>
+                                        <input type="text" class="form-control" name="sibling_school[]">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Grade/Year Level</label>
+                                        <input type="text" class="form-control" name="sibling_grade_year[]">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Occupation</label>
+                                        <input type="text" class="form-control" name="sibling_occupation[]">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-danger btn-sm remove-sibling">
+                                <i class="fas fa-trash me-1"></i>Remove Sibling
+                            </button>
+                        </div>
+                    </template>
+
+                    <div id="siblingsContainer"></div>
+
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-secondary" id="addSiblingBtn">
+                            <i class="fas fa-plus me-1"></i>Add Another Sibling
+                        </button>
+                    </div>
+                    </div>
+
+                    <div class="mb-4 mt-5">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-pink">Terms of Service</a> and 
+                                <a href="#" class="text-pink">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-pink w-100 py-2 fw-bold">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </button>
+
+                    <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const siblingTemplate = document.getElementById('siblingTemplate');
+                        const addSiblingBtn = document.getElementById('addSiblingBtn');
+                        const siblingsContainer = document.getElementById('siblingsContainer');
+                        const siblingFields = document.getElementById('siblingFields');
+                        const hasSiblingsCheckbox = document.getElementById('hasSiblings');
+
+                        hasSiblingsCheckbox.addEventListener('change', function() {
+                            siblingFields.style.display = this.checked ? 'block' : 'none';
+                            if (this.checked && siblingsContainer.children.length === 0) {
+                                addSibling();
+                            }
+                            if (!this.checked) {
+                                siblingsContainer.querySelectorAll('input[required]').forEach(input => {
+                                    input.required = false;
+                                });
+                                siblingsContainer.innerHTML = '';
+                            }
+                        });
+
+                        addSiblingBtn.addEventListener('click', addSibling);
+
+                        siblingsContainer.addEventListener('click', function(e) {
+                            if (e.target.matches('.remove-sibling, .remove-sibling *')) {
+                                const siblingEntry = e.target.closest('.sibling-entry');
+                                if (siblingEntry) {
+                                    siblingEntry.remove();
+                                    if (siblingsContainer.children.length === 0) {
+                                        addSibling();
+                                    }
+                                }
+                            }
+                        });
+
+                        function addSibling() {
+                            if (!hasSiblingsCheckbox.checked) return;
+                            const newSibling = siblingTemplate.content.cloneNode(true);
+                            newSibling.querySelectorAll('input').forEach(input => {
+                                if (input.hasAttribute('required')) {
+                                    input.required = hasSiblingsCheckbox.checked;
+                                }
+                            });
+                            siblingsContainer.appendChild(newSibling);
+                        }
+                    });
+                    </script>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="mb-0">
+                        Already have an account?
+                        <a href="{{ url_for('login') }}" class="text-pink fw-bold text-decoration-none">
+                            Sign in here
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewImage(input) {
+    const preview = document.getElementById('preview');
+    const imagePreview = document.getElementById('imagePreview');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            imagePreview.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        imagePreview.style.display = 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const registerForm = document.getElementById('registerForm');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('birthdate').max = today;
+    
+    registerForm.addEventListener('submit', function(e) {
+        let isValid = true;
+        let errorMessage = '';
+        
+        if (password.value.length < 6) {
+            isValid = false;
+            errorMessage = 'Password must be at least 6 characters long.';
+        }
+        
+        if (password.value !== confirmPassword.value) {
+            isValid = false;
+            errorMessage = 'Passwords do not match.';
+        }
+        
+        const birthdate = new Date(document.getElementById('birthdate').value);
+        const minAgeDate = new Date(today.getFullYear() - 16, today.getMonth(), today.getDate());
+        
+        if (birthdate > minAgeDate) {
+            isValid = false;
+            errorMessage = 'You must be at least 16 years old to register.';
+        }
+        
+        const profilePic = document.getElementById('profile_pic');
+        if (profilePic.files.length > 0) {
+            const file = profilePic.files[0];
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            const maxSize = 5 * 1024 * 1024;
+            
+            if (!validTypes.includes(file.type)) {
+                isValid = false;
+                errorMessage = 'Please upload a valid image file (JPG, PNG, GIF).';
+            }
+            
+            if (file.size > maxSize) {
+                isValid = false;
+                errorMessage = 'Image size must be less than 5MB.';
+            }
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            showAlert(errorMessage, 'error');
+        }
+    });
+    
+    function showAlert(message, type) {
+        const existingAlerts = document.querySelectorAll('.alert');
+        existingAlerts.forEach(alert => alert.remove());
+        
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show mt-3`;
+        alertDiv.innerHTML = `
+            <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        registerForm.parentNode.insertBefore(alertDiv, registerForm);
+    }
+    
+    confirmPassword.addEventListener('input', function() {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.classList.add('is-invalid');
+            confirmPassword.classList.remove('is-valid');
+        } else {
+            confirmPassword.classList.remove('is-invalid');
+            confirmPassword.classList.add('is-valid');
+        }
+    });
+});
+</script>
+{% endblock %}  

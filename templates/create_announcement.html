@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-bullhorn me-2"></i>
+        {% if request.args.get('edit') %}Edit{% else %}Create{% endif %} Announcement
+    </h1>
+    <a href="{{ url_for('announcements') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Announcements
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow border-0">
+            <div class="card-header bg-pink text-white py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>
+                    {% if request.args.get('edit') %}Edit{% else %}Create New{% endif %} Announcement
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="announcementForm" action="{{ url_for('create_announcement', edit=request.args.get('edit')) if request.args.get('edit') else url_for('create_announcement') }}">
+                    {{ form.csrf_token }}
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">Announcement Title <span class="text-danger">*</span></label>
+                        {{ form.title(class="form-control form-control-lg", placeholder="Enter announcement title") }}
+                        <div class="form-text">Make the title clear and descriptive</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="content" class="form-label fw-bold">Announcement Content <span class="text-danger">*</span></label>
+                        {{ form.content(class="form-control", rows="8", placeholder="Enter the full announcement content...") }}
+                        <div class="form-text">
+                            You can use multiple lines. Important information should be at the top.
+                        </div>
+                    </div>
+
+                    <!-- Additional Information -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title text-pink mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Additional Information (Optional)
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="when" class="form-label fw-bold">When</label>
+                                        {{ form.when(class="form-control", type="datetime-local") }}
+                                        <div class="form-text">Date and time of event (24-hour format)</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="where" class="form-label fw-bold">Where</label>
+                                        {{ form.where(class="form-control", placeholder="e.g., Municipal Hall, General Tinio") }}
+                                        <div class="form-text">Location of event</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="what" class="form-label fw-bold">What</label>
+                                        {{ form.what(class="form-control", placeholder="e.g., Scholarship Orientation") }}
+                                        <div class="form-text">Brief description</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Announcement Settings -->
+                    <div class="card border-0 bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title text-pink mb-3">
+                                <i class="fas fa-cog me-2"></i>Announcement Settings
+                            </h6>
+                            <div class="mb-3">
+                                <label for="announcement_type" class="form-label fw-bold">Announcement Type</label>
+                                {{ form.announcement_type(class="form-control") }}
+                                <div class="form-text">
+                                    Payout announcements will require students to submit grades for scholarship disbursement
+                                </div>
+                            </div>
+                            <div class="form-check form-switch">
+                                {{ form.is_pinned(class="form-check-input") }}
+                                <label class="form-check-label fw-bold" for="is_pinned">
+                                    Pin this announcement
+                                </label>
+                                <div class="form-text">
+                                    Pinned announcements appear at the top and are highlighted
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <div class="card border-0 bg-warning mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title mb-3">
+                                <i class="fas fa-eye me-2"></i>Live Preview
+                            </h6>
+                            <div id="announcementPreview" class="bg-white p-3 rounded border">
+                                <h4 id="previewTitle" class="text-pink">
+                                    {% if announcement %}{{ announcement.title }}{% else %}Your Announcement Title{% endif %}
+                                </h4>
+                                <div id="previewContent" style="white-space: pre-line;">
+                                    {% if announcement %}{{ announcement.content }}{% else %}Your announcement content will appear here...{% endif %}
+                                </div>
+                                <div class="mt-3 pt-3 border-top">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i>Posted by: {{ current_user.username }} | 
+                                        <i class="fas fa-clock me-1"></i>Just now
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('announcements') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                        {% if not announcement %}
+                        <button type="button" class="btn btn-info me-md-2" data-bs-toggle="modal" data-bs-target="#previewModal">
+                            <i class="fas fa-eye me-2"></i>Preview
+                        </button>
+                        {% endif %}
+                        <button type="submit" class="btn btn-pink">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            {% if announcement %}Update{% else %}Publish{% endif %} Announcement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewContent = document.getElementById('previewContent');
+
+    // Live preview updates
+    function updatePreview() {
+        previewTitle.textContent = titleInput.value || 'Your Announcement Title';
+        previewContent.textContent = contentInput.value || 'Your announcement content will appear here...';
+    }
+
+    titleInput.addEventListener('input', updatePreview);
+    contentInput.addEventListener('input', updatePreview);
+
+    // Form validation
+    const announcementForm = document.getElementById('announcementForm');
+
+    announcementForm.addEventListener('submit', function(e) {
+        const title = titleInput.value.trim();
+        const content = contentInput.value.trim();
+
+        if (!title) {
+            e.preventDefault();
+            showAlert('Please enter an announcement title.', 'error');
+            titleInput.focus();
+            return;
+        }
+
+        if (!content) {
+            e.preventDefault();
+            showAlert('Please enter announcement content.', 'error');
+            contentInput.focus();
+            return;
+        }
+
+        if (title.length < 5) {
+            e.preventDefault();
+            showAlert('Title should be at least 5 characters long.', 'error');
+            titleInput.focus();
+            return;
+        }
+
+        if (content.length < 10) {
+            e.preventDefault();
+            showAlert('Content should be at least 10 characters long.', 'error');
+            contentInput.focus();
+            return;
+        }
+    });
+
+    function showAlert(message, type) {
+        // Remove existing alerts
+        const existingAlerts = document.querySelectorAll('.alert');
+        existingAlerts.forEach(alert => alert.remove());
+
+        // Create new alert
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show mt-3`;
+        alertDiv.innerHTML = `
+            <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        announcementForm.parentNode.insertBefore(alertDiv, announcementForm);
+    }
+
+    // Character counters
+    function setupCharacterCounter(inputElement, maxLength) {
+        const counter = document.createElement('div');
+        counter.className = 'form-text text-end';
+        inputElement.parentNode.appendChild(counter);
+
+        function updateCounter() {
+            const length = inputElement.value.length;
+            counter.textContent = `${length}/${maxLength} characters`;
+
+            if (length > maxLength * 0.8) {
+                counter.className = 'form-text text-end text-warning';
+            } else {
+                counter.className = 'form-text text-end';
+            }
+
+            if (length > maxLength) {
+                counter.className = 'form-text text-end text-danger';
+            }
+        }
+
+        inputElement.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+
+    setupCharacterCounter(titleInput, 200);
+    setupCharacterCounter(contentInput, 2000);
+});
+</script>
+{% endblock %}
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-pink text-white">
+                <h5 class="modal-title" id="previewModalLabel">
+                    <i class="fas fa-eye me-2"></i>Announcement Preview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="announcement-card bg-light p-4 rounded">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="flex-shrink-0">
+                            <div class="bg-pink text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                <i class="fas fa-bullhorn fa-lg"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h4 class="text-pink mb-2" id="modalPreviewTitle">
+                                {% if announcement %}{{ announcement.title }}{% else %}Your Announcement Title{% endif %}
+                            </h4>
+                            <div class="text-muted small mb-2">
+                                <i class="fas fa-user me-1"></i>Posted by: {{ current_user.username }} |
+                                <i class="fas fa-clock me-1"></i>Just now
+                            </div>
+                        </div>
+                    </div>
+                    <div class="announcement-content">
+                        <div id="modalPreviewContent" style="white-space: pre-line; line-height: 1.6;">
+                            {% if announcement %}{{ announcement.content }}{% else %}Your announcement content will appear here...{% endif %}
+                        </div>
+                    </div>
+                    {% if form.when.data or form.where.data or form.what.data %}
+                    <div class="mt-4 p-3 bg-white rounded border">
+                        <h6 class="text-pink mb-2">
+                            <i class="fas fa-info-circle me-2"></i>Event Details
+                        </h6>
+                        <div class="row">
+                            {% if form.when.data %}
+                            <div class="col-md-4">
+                                <strong>When:</strong><br>
+                                <span id="modalPreviewWhen">{{ form.when.data.strftime('%B %d, %Y at %I:%M %p') if form.when.data else 'Not specified' }}</span>
+                            </div>
+                            {% endif %}
+                            {% if form.where.data %}
+                            <div class="col-md-4">
+                                <strong>Where:</strong><br>
+                                <span id="modalPreviewWhere">{{ form.where.data }}</span>
+                            </div>
+                            {% endif %}
+                            {% if form.what.data %}
+                            <div class="col-md-4">
+                                <strong>What:</strong><br>
+                                <span id="modalPreviewWhat">{{ form.what.data }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Close
+                </button>
+                <button type="submit" form="announcementForm" class="btn btn-pink">
+                    <i class="fas fa-paper-plane me-2"></i>
+                    {% if request.args.get('edit') %}Update{% else %}Publish{% endif %} Announcement
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update modal preview when inputs change
+document.addEventListener('DOMContentLoaded', function() {
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const whenInput = document.getElementById('when');
+    const whereInput = document.getElementById('where');
+    const whatInput = document.getElementById('what');
+
+    const modalPreviewTitle = document.getElementById('modalPreviewTitle');
+    const modalPreviewContent = document.getElementById('modalPreviewContent');
+    const modalPreviewWhen = document.getElementById('modalPreviewWhen');
+    const modalPreviewWhere = document.getElementById('modalPreviewWhere');
+    const modalPreviewWhat = document.getElementById('modalPreviewWhat');
+
+    function updateModalPreview() {
+        modalPreviewTitle.textContent = titleInput.value || 'Your Announcement Title';
+        modalPreviewContent.textContent = contentInput.value || 'Your announcement content will appear here...';
+
+        if (modalPreviewWhen) {
+            const whenValue = whenInput.value;
+            if (whenValue) {
+                const date = new Date(whenValue);
+                modalPreviewWhen.textContent = date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+            } else {
+                modalPreviewWhen.textContent = 'Not specified';
+            }
+        }
+
+        if (modalPreviewWhere) {
+            modalPreviewWhere.textContent = whereInput.value || 'Not specified';
+        }
+
+        if (modalPreviewWhat) {
+            modalPreviewWhat.textContent = whatInput.value || 'Not specified';
+        }
+    }
+
+    // Update modal preview on input changes
+    [titleInput, contentInput, whenInput, whereInput, whatInput].forEach(input => {
+        if (input) {
+            input.addEventListener('input', updateModalPreview);
+        }
+    });
+
+    // Update modal preview when modal is shown
+    const previewModal = document.getElementById('previewModal');
+    if (previewModal) {
+        previewModal.addEventListener('show.bs.modal', updateModalPreview);
+    }
+});
+</script>

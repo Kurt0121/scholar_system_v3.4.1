@@ -1,0 +1,332 @@
+/* Scholar ng Bayan Custom Styles */
+
+:root {
+    --primary-pink: #e91e63;
+    --light-pink: #f8bbd9;
+    --dark-pink: #ad1457;
+    --success: #28a745;
+    --warning: #ffc107;
+    --danger: #dc3545;
+    --info: #17a2b8;
+    --secondary: #6c757d;
+    --light: #f8f9fa;
+    --dark: #343a40;
+}
+
+/* Custom Bootstrap Overrides */
+.bg-pink { 
+    background-color: var(--primary-pink) !important; 
+}
+
+.text-pink { 
+    color: var(--primary-pink) !important; 
+}
+
+.btn-pink {
+    background-color: var(--primary-pink);
+    border-color: var(--primary-pink);
+    color: white;
+}
+
+.btn-pink:hover,
+.btn-pink:focus,
+.btn-pink:active {
+    background-color: var(--dark-pink);
+    border-color: var(--dark-pink);
+    color: white;
+}
+
+.btn-outline-pink {
+    color: var(--primary-pink);
+    border-color: var(--primary-pink);
+}
+
+.btn-outline-pink:hover {
+    background-color: var(--primary-pink);
+    border-color: var(--primary-pink);
+    color: white;
+}
+
+/* Custom Components */
+.hero-section {
+    background: linear-gradient(135deg, var(--light-pink) 0%, var(--primary-pink) 100%);
+    border-radius: 15px;
+}
+
+.stat-card {
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.stat-card.primary { border-left-color: var(--primary-pink); }
+.stat-card.success { border-left-color: var(--success); }
+.stat-card.warning { border-left-color: var(--warning); }
+.stat-card.info { border-left-color: var(--info); }
+
+.quick-action-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(233, 30, 99, 0.15);
+}
+
+/* Navigation Enhancements */
+.navbar-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-main {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.brand-sub {
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+/* Table Enhancements */
+.table-hover tbody tr:hover {
+    background-color: rgba(233, 30, 99, 0.05);
+}
+
+/* Card Enhancements */
+.card {
+    transition: transform 0.2s ease-in-out;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+/* Progress Bar */
+.progress-bar-pink {
+    background-color: var(--primary-pink);
+}
+
+/* Badge Customization */
+.badge-pink {
+    background-color: var(--primary-pink);
+    color: white;
+}
+
+/* Form Enhancements */
+.form-control:focus {
+    border-color: var(--primary-pink);
+    box-shadow: 0 0 0 0.2rem rgba(233, 30, 99, 0.25);
+}
+
+.form-select:focus {
+    border-color: var(--primary-pink);
+    box-shadow: 0 0 0 0.2rem rgba(233, 30, 99, 0.25);
+}
+
+/* Alert Customization */
+.alert-info {
+    border-left: 4px solid var(--info);
+}
+
+.alert-warning {
+    border-left: 4px solid var(--warning);
+}
+
+.alert-danger {
+    border-left: 4px solid var(--danger);
+}
+
+.alert-success {
+    border-left: 4px solid var(--success);
+}
+
+/* Pagination */
+.pagination .page-link {
+    color: var(--primary-pink);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-pink);
+    border-color: var(--primary-pink);
+}
+
+.pagination .page-link:hover {
+    color: var(--dark-pink);
+}
+
+/* Message Items */
+.message-item.unread {
+    background-color: #f8f9fa;
+    border-left: 4px solid var(--primary-pink);
+}
+
+/* Announcement Pinned */
+.announcement-pinned {
+    border-left: 4px solid var(--warning) !important;
+}
+
+/* Timeline */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-point {
+    position: absolute;
+    left: -30px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #dee2e6;
+    border: 2px solid #fff;
+}
+
+.timeline-item.completed .timeline-point {
+    background-color: var(--primary-pink);
+}
+
+.timeline-content {
+    padding-bottom: 10px;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 17px;
+    bottom: -10px;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.timeline-item.completed:not(:last-child)::after {
+    background-color: var(--primary-pink);
+}
+
+/* Dark Mode Support */
+[data-bs-theme="dark"] {
+    --bs-body-bg: #1a1a1a;
+    --bs-body-color: #ffffff;
+    --bs-light: #2d2d2d;
+    --bs-dark: #f8f9fa;
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: #2d2d2d;
+    border-color: #404040;
+}
+
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: #2d2d2d;
+    --bs-table-color: #ffffff;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: #2d2d2d !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .brand-main {
+        font-size: 1rem;
+    }
+    
+    .brand-sub {
+        font-size: 0.7rem;
+    }
+    
+    .hero-section {
+        padding: 2rem 1rem !important;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .footer,
+    .btn,
+    .no-print {
+        display: none !important;
+    }
+    
+    .card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+}
+
+/* Loading Animation */
+.loading-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 0.25em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-border 0.75s linear infinite;
+}
+
+@keyframes spinner-border {
+    to { transform: rotate(360deg); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-pink);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--dark-pink);
+}
+
+/* Focus Styles for Accessibility */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--primary-pink);
+    outline-offset: 2px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .btn-pink {
+        border: 2px solid;
+    }
+    
+    .card {
+        border: 2px solid;
+    }
+}

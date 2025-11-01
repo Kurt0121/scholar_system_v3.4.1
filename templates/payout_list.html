@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}Payout List - Scholar ng Bayan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-list me-2"></i>Payout List
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button class="btn btn-outline-pink me-2" onclick="printPayoutList()">
+            <i class="fas fa-print me-1"></i>Print List
+        </button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0 text-pink">
+            <i class="fas fa-filter me-2"></i>Filters
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="dateFilter" class="form-label">Payout Date</label>
+                <input type="date" class="form-control" id="dateFilter" value="{{ selected_date or today }}">
+            </div>
+            <div class="col-md-4">
+                <label for="batchFilter" class="form-label">Batch</label>
+                <select class="form-select" id="batchFilter">
+                    <option value="">All Batches</option>
+                    {% for batch in batches %}
+                    <option value="{{ batch.id }}" {% if selected_batch and selected_batch == batch.id %}selected{% endif %}>{{ batch.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="searchFilter" class="form-label">Search by Name</label>
+                <input type="text" class="form-control" id="searchFilter" placeholder="Enter name..." value="{{ search_query or '' }}">
+            </div>
+        </div>
+        <div class="mt-3">
+            <button class="btn btn-pink" onclick="applyFilters()">
+                <i class="fas fa-search me-1"></i>Apply Filters
+            </button>
+            <button class="btn btn-outline-secondary ms-2" onclick="clearFilters()">
+                <i class="fas fa-times me-1"></i>Clear Filters
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Payout Summary -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card success border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h4 class="mb-1">{{ summary.completed }}</h4>
+                <small class="text-muted">Completed Payouts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                <h4 class="mb-1">{{ summary.pending }}</h4>
+                <small class="text-muted">Pending Payouts</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-money-bill-wave fa-2x text-info mb-2"></i>
+                <h4 class="mb-1">₱{{ "{:,.2f}".format(summary.total_amount) }}</h4>
+                <small class="text-muted">Total Amount</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card primary border-0 shadow-sm">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h4 class="mb-1">{{ summary.total_scholars }}</h4>
+                <small class="text-muted">Total Scholars</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payout List -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 text-pink">
+            <i class="fas fa-users me-2"></i>Payout Recipients
+            {% if selected_date %}
+            <small class="text-muted ms-2">({{ selected_date }})</small>
+            {% endif %}
+        </h5>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-success" onclick="exportToCSV()">
+                <i class="fas fa-file-csv me-1"></i>Export CSV
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="exportToPDF()">
+                <i class="fas fa-file-pdf me-1"></i>Export PDF
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if payouts %}
+        <div class="table-responsive">
+            <table class="table table-hover" id="payoutTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Contact Number</th>
+                        <th>Batch</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Payout Date</th>
+                        <th>Processed By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payout in payouts %}
+                    <tr class="payout-row" data-batch="{{ payout.application.user.batch.name if payout.application.user.batch else 'No Batch' }}">
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ url_for('static', filename='uploads/profiles/' + payout.application.user.profile_pic) }}"
+                                     alt="Profile" class="rounded-circle me-2" width="32" height="32"
+                                     onerror="this.src='{{ url_for('static', filename='img/pfp.jpg') }}'">
+                                <div>
+                                    <strong>{{ payout.application.user.first_name }} {{ payout.application.user.last_name }}</strong>
+                                    {% if payout.application.user.name_extension %}
+                                    <small class="text-muted">{{ payout.application.user.name_extension }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ payout.application.user.contact_number or 'N/A' }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ payout.application.user.batch.name if payout.application.user.batch else 'No Batch' }}</span>
+                        </td>
+                        <td>
+                            <strong class="text-success">₱{{ "{:,.2f}".format(payout.amount) }}</strong>
+                        </td>
+                        <td>
+                            {% if payout.status == 'completed' %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>Completed
+                                </span>
+                            {% elif payout.status == 'pending' %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-clock me-1"></i>Pending
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ payout.status.title() }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ payout.payout_date.strftime('%B %d, %Y') if payout.payout_date else 'N/A' }}</td>
+                        <td>
+                            {% if payout.scanned_by %}
+                                {{ payout.scanned_by_user.username if payout.scanned_by_user else 'System' }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewDetails({{ payout.id }})" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if payout.status == 'pending' %}
+                                <button class="btn btn-sm btn-outline-success" onclick="markCompleted({{ payout.id }})" title="Mark as Completed">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination %}
+        <nav aria-label="Payout list pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('payout_list', page=pagination.prev_num, date=selected_date, batch=selected_batch, search=search_query) }}">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link"><i class="fas fa-chevron-left"></i></a>
+                </li>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('payout_list', page=page_num, date=selected_date, batch=selected_batch, search=search_query) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('payout_list', page=pagination.next_num, date=selected_date, batch=selected_batch, search=search_query) }}">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link"><i class="fas fa-chevron-right"></i></a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No payouts found</h5>
+            <p class="text-muted">Try adjusting your filters or check back later.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var selectedDate = '{{ selected_date or today }}';
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Apply filters on Enter key press
+    document.getElementById('searchFilter').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            applyFilters();
+        }
+    });
+});
+
+function applyFilters() {
+    const date = document.getElementById('dateFilter').value;
+    const batch = document.getElementById('batchFilter').value;
+    const search = document.getElementById('searchFilter').value;
+
+    let url = '{{ url_for("payout_list") }}?';
+    if (date) url += 'date=' + date + '&';
+    if (batch) url += 'batch=' + batch + '&';
+    if (search) url += 'search=' + encodeURIComponent(search) + '&';
+
+    window.location.href = url.slice(0, -1); // Remove trailing &
+}
+
+function clearFilters() {
+    window.location.href = '{{ url_for("payout_list") }}';
+}
+
+function viewDetails(payoutId) {
+    // Open modal or redirect to detail view
+    window.open('/payout_details/' + payoutId, '_blank');
+}
+
+function markCompleted(payoutId) {
+    if (confirm('Mark this payout as completed?')) {
+        fetch('/mark_payout_completed/' + payoutId, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Error updating payout status');
+        });
+    }
+}
+
+function printPayoutList() {
+    window.print();
+}
+
+function exportToCSV() {
+    const table = document.getElementById('payoutTable');
+    let csv = [];
+
+    // Get headers
+    const headers = [];
+    table.querySelectorAll('thead th').forEach(th => {
+        if (!th.textContent.includes('Actions')) {
+            headers.push(th.textContent.trim());
+        }
+    });
+    csv.push(headers.join(','));
+
+    // Get data rows
+    table.querySelectorAll('tbody tr').forEach(tr => {
+        const row = [];
+        tr.querySelectorAll('td').forEach((td, index) => {
+            if (index < headers.length) { // Skip actions column
+                var text = td.textContent.trim().replace(/"/g, '""');
+                row.push('"' + text + '"');
+            }
+        });
+        csv.push(row.join(','));
+    });
+
+    // Download CSV
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'payout_list_' + selectedDate + '.csv';
+    link.click();
+}
+
+function exportToPDF() {
+    // For PDF export, we'll use a simple approach - open print dialog with PDF option
+    // In a real application, you might want to use a library like jsPDF
+    alert('PDF export feature coming soon. Please use Print function for now.');
+}
+</script>
+
+<style>
+@media print {
+    .btn-toolbar, .btn-group, .pagination, .card-header .d-flex {
+        display: none !important;
+    }
+
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .table th, .table td {
+        border: 1px solid #dee2e6 !important;
+        padding: 8px !important;
+    }
+}
+</style>
+{% endblock %}

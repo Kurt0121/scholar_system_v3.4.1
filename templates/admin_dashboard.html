@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-cogs me-2"></i>Admin Dashboard
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ url_for('create_announcement') }}" class="btn btn-sm btn-pink">
+                <i class="fas fa-plus me-1"></i>New Announcement
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<!-- Welcome Alert -->
+<div class="alert alert-info border-0 mb-4">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-chart-bar fa-2x me-3"></i>
+        <div>
+            <h5 class="alert-heading mb-1">Welcome to Admin Dashboard, {{ current_user.first_name }}! 👋</h5>
+            <p class="mb-0">Manage scholarship applications, users, and system operations from this centralized dashboard.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Quick Stats -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Users
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_users }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        {{ stats.active_users }} active users
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Pending Applications
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.pending_applications }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        {{ stats.today_applications }} today
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Approved Applications
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.approved_applications }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        {{ (stats.approved_applications / stats.total_users * 100)|round(1) }}% approval rate
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Active Batches
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.active_batches }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-layer-group fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        {{ stats.total_batches }} total batches
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Activity & Applications -->
+    <div class="col-lg-8">
+        <!-- Recent Applications -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-pink">
+                    <i class="fas fa-clipboard-list me-1"></i>Recent Applications
+                </h6>
+                <a href="{{ url_for('manage_applications') }}" class="btn btn-sm btn-outline-pink">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_applications %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Program</th>
+                                <th>School</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in recent_applications %}
+                            <tr>
+                                <td>
+                                    <strong>{{ application.user.get_full_name() }}</strong>
+                                    <br>
+                                    <small class="text-muted">@{{ application.user.username }}</small>
+                                </td>
+                                <td>{{ application.program }}</td>
+                                <td>{{ application.school }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if application.status == 'approved' %}bg-success
+                                        {% elif application.status == 'rejected' %}bg-danger
+                                        {% elif application.status == 'under_review' %}bg-warning
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ application.status|title }}
+                                    </span>
+                                </td>
+                                <td>{{ application.created_at.strftime('%m/%d/%Y') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent applications.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-pink">
+                    <i class="fas fa-history me-1"></i>Recent Activity
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_activity %}
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>User</th>
+                                <th>Activity</th>
+                                <th>Time</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activity %}
+                            <tr>
+                                <td>
+                                    <strong>{{ activity.user.username }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ activity.user.role|title }}</small>
+                                </td>
+                                <td>{{ activity.action }}</td>
+                                <td>{{ activity.timestamp.strftime('%m/%d/%Y %H:%M') }}</td>
+                                <td><small class="text-muted">{{ activity.ip_address }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent activity.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions & System Info -->
+    <div class="col-lg-4">
+        <!-- Quick Admin Actions -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-pink">
+                    <i class="fas fa-bolt me-1"></i>Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('manage_applications') }}" class="btn btn-outline-pink w-100 h-100 py-3 text-center">
+                            <i class="fas fa-clipboard-list fa-2x mb-2 d-block"></i>
+                            Manage Applications
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('manage_users') }}" class="btn btn-outline-pink w-100 h-100 py-3 text-center">
+                            <i class="fas fa-users-cog fa-2x mb-2 d-block"></i>
+                            Manage Users
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('payout_scan') }}" class="btn btn-outline-pink w-100 h-100 py-3 text-center">
+                            <i class="fas fa-qrcode fa-2x mb-2 d-block"></i>
+                            Payout Scanner
+                        </a>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <a href="{{ url_for('manage_batches') }}" class="btn btn-outline-pink w-100 h-100 py-3 text-center">
+                            <i class="fas fa-layer-group fa-2x mb-2 d-block"></i>
+                            Manage Batches
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Overview -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-pink">
+                    <i class="fas fa-chart-pie me-1"></i>Application Status
+                </h6>
+            </div>
+            <div class="card-body">
+                <canvas id="applicationChart" width="100%" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-pink">
+                    <i class="fas fa-info-circle me-1"></i>System Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>Server Time:</strong> 
+                    <span class="float-end">{{ current_time.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Total Announcements:</strong> 
+                    <span class="float-end">{{ stats.total_announcements }}</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Total Messages:</strong> 
+                    <span class="float-end">{{ stats.total_messages }}</span>
+                </div>
+                <div class="mb-2">
+                    <strong>System Version:</strong> 
+                    <span class="float-end">v3.0</span>
+                </div>
+                <div class="mt-3 text-center">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        System is running smoothly
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Application Status Chart
+    const ctx = document.getElementById('applicationChart').getContext('2d');
+    const applicationChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Approved', 'Rejected', 'Under Review'],
+            datasets: [{
+                data: [
+                    {{ stats.pending_applications }},
+                    {{ stats.approved_applications }},
+                    {{ stats.rejected_applications }},
+                    {{ stats.under_review_applications }}
+                ],
+                backgroundColor: [
+                    '#ffc107',
+                    '#28a745',
+                    '#dc3545',
+                    '#17a2b8'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+

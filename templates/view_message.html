@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-envelope me-2"></i>Message
+    </h1>
+    <div>
+        <a href="{{ url_for('messages') }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-2"></i>Back to Messages
+        </a>
+        {% if current_user.id == message.recipient_id %}
+        <button class="btn btn-outline-pink me-2" onclick="replyToMessage()">
+            <i class="fas fa-reply me-2"></i>Reply
+        </button>
+        {% endif %}
+        
+        <!-- Archive/Unarchive Button - Dynamic based on current status -->
+        {% if current_user.id == message.recipient_id %}
+            {% if not message.is_archived %}
+            <form action="{{ url_for('archive_message', message_id=message.id) }}" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-outline-warning" onclick="return confirm('Archive this message?')">
+                    <i class="fas fa-archive me-2"></i>Archive
+                </button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('unarchive_message', message_id=message.id) }}" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-outline-info" onclick="return confirm('Restore this message from archive?')">
+                    <i class="fas fa-inbox me-2"></i>Unarchive
+                </button>
+            </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow">
+            <div class="card-header bg-pink text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ message.subject }}</h4>
+                <div>
+                    {% if message.is_archived %}
+                    <span class="badge bg-warning">
+                        <i class="fas fa-archive me-1"></i>Archived
+                    </span>
+                    {% endif %}
+                    {% if message.recipient_id == current_user.id %}
+                        {% if message.is_read %}
+                        <span class="badge bg-success">
+                            <i class="fas fa-eye me-1"></i>Read
+                        </span>
+                        {% else %}
+                        <span class="badge bg-secondary">
+                            <i class="fas fa-eye-slash me-1"></i>Unread
+                        </span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Message Header -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p class="mb-1">
+                            <strong><i class="fas fa-user me-2"></i>From:</strong> 
+                            {{ message.sender.username }}
+                            {% if message.sender.role in ['admin', 'super_admin'] %}
+                            <span class="badge bg-danger ms-1">Admin</span>
+                            {% endif %}
+                        </p>
+                        <p class="mb-1">
+                            <strong><i class="fas fa-user me-2"></i>To:</strong> 
+                            {{ message.recipient.username }}
+                            {% if message.recipient.role in ['admin', 'super_admin'] %}
+                            <span class="badge bg-danger ms-1">Admin</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <p class="mb-1">
+                            <strong><i class="fas fa-calendar me-2"></i>Date:</strong> 
+                            {{ message.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                        </p>
+                        {% if message.is_read and message.recipient_id == current_user.id %}
+                        <p class="mb-0">
+                            <strong><i class="fas fa-eye me-2"></i>Read:</strong> 
+                            {{ message.read_at.strftime('%B %d, %Y at %I:%M %p') }}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Message Content -->
+                <div class="message-content border-top pt-3" style="white-space: pre-line; font-size: 1.1em; line-height: 1.6; word-wrap: break-word; overflow-wrap: break-word;">
+                    {{ message.content }}
+                </div>
+
+                <!-- Attachments -->
+                {% if message.attachments %}
+                <div class="mt-4 border-top pt-3">
+                    <h6 class="text-pink mb-3">
+                        <i class="fas fa-paperclip me-2"></i>Attachments
+                        <span class="badge bg-pink ms-2">{{ message.attachments|length }}</span>
+                    </h6>
+                    <div class="list-group">
+                        {% for attachment in message.attachments %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-file me-2 text-muted"></i>
+                                {{ attachment.original_filename }}
+                                <small class="text-muted ms-2">
+                                    ({{ attachment.uploaded_at.strftime('%Y-%m-%d') if attachment.uploaded_at else 'Unknown date' }})
+                                </small>
+                            </div>
+                            <a href="{{ url_for('uploaded_file', folder='attachments', filename=attachment.filename) }}" 
+                               class="btn btn-sm btn-pink" target="_blank">
+                                <i class="fas fa-download me-1"></i>Download
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Reply Form (Hidden by default) -->
+        <div class="card shadow mt-4 d-none" id="replyForm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-reply me-2"></i>Reply to Message</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('reply_message', message_id=message.id) }}" 
+                      enctype="multipart/form-data" id="replyMessageForm">
+                    <div class="mb-3">
+                        <label for="reply_content" class="form-label fw-bold">Your Reply <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="reply_content" name="content" rows="6" required 
+                                  placeholder="Type your reply here..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reply_attachments" class="form-label fw-bold">Attachments</label>
+                        <input type="file" class="form-control" id="reply_attachments" name="attachments" multiple>
+                        <div class="form-text">Optional. You can attach multiple files.</div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-secondary me-2" onclick="cancelReply()">Cancel</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-paper-plane me-2"></i>Send Reply
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Original Message Preview -->
+        {% if message.sender_id != current_user.id %}
+        <div class="card shadow-sm mt-4 border-0 bg-light">
+            <div class="card-body">
+                <h6 class="text-pink mb-3">
+                    <i class="fas fa-history me-2"></i>Original Message Context
+                </h6>
+                <div class="original-message-preview">
+                    <p class="mb-1"><strong>From:</strong> {{ message.sender.username }}</p>
+                    <p class="mb-1"><strong>Date:</strong> {{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <p class="mb-0"><strong>Subject:</strong> {{ message.subject }}</p>
+                    <div class="mt-2 p-2 bg-white rounded border">
+                        <small class="text-muted">{{ message.content[:200] }}{% if message.content|length > 200 %}...{% endif %}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function replyToMessage() {
+    document.getElementById('replyForm').classList.remove('d-none');
+    document.getElementById('reply_content').focus();
+    document.getElementById('replyForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelReply() {
+    document.getElementById('replyForm').classList.add('d-none');
+    document.getElementById('reply_content').value = '';
+}
+
+// Auto-populate reply with quoted text
+function populateReply() {
+    const originalContent = `On {{ message.created_at.strftime('%B %d, %Y at %I:%M %p') }}, {{ message.sender.username }} wrote:\n\n{{ message.content }}\n\n------------------------\n\n`;
+    document.getElementById('reply_content').value = originalContent;
+}
+
+// Form validation
+document.getElementById('replyMessageForm').addEventListener('submit', function(e) {
+    const content = document.getElementById('reply_content').value.trim();
+    
+    if (!content) {
+        e.preventDefault();
+        alert('Please enter your reply message.');
+        document.getElementById('reply_content').focus();
+    }
+});
+
+// Auto-scroll to reply form if URL has hash
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.hash === '#reply') {
+        replyToMessage();
+        populateReply();
+    }
+    
+    // Add keyboard shortcut for reply (Ctrl + R)
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.key === 'r') {
+            e.preventDefault();
+            if (!document.getElementById('replyForm').classList.contains('d-none')) {
+                cancelReply();
+            } else {
+                replyToMessage();
+                populateReply();
+            }
+        }
+    });
+    
+    // Mark message as read if it's unread and user is recipient
+    {% if message.recipient_id == current_user.id and not message.is_read %}
+    fetch('{{ url_for("mark_message_read", message_id=message.id) }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    }).then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              // Update the read status badge
+              const badge = document.querySelector('.badge.bg-secondary');
+              if (badge) {
+                  badge.className = 'badge bg-success';
+                  badge.innerHTML = '<i class="fas fa-eye me-1"></i>Read';
+              }
+          }
+      });
+    {% endif %}
+});
+</script>
+
+<style>
+.message-content {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 200px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    border-left: 4px solid #e83e8c;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .message-content {
+        font-size: 1em;
+        padding: 10px;
+        min-height: 150px;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .row.mb-4 {
+        margin-bottom: 1rem !important;
+    }
+
+    .col-md-6 {
+        margin-bottom: 1rem;
+    }
+
+    .text-md-end {
+        text-align: start !important;
+    }
+}
+
+.original-message-preview {
+    font-size: 0.9em;
+}
+
+.card-header {
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+
+.list-group-item {
+    border: 1px solid #dee2e6;
+    margin-bottom: 5px;
+    border-radius: 5px;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+</style>
+{% endblock %}

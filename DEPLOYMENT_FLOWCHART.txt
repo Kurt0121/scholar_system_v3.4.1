@@ -1,0 +1,190 @@
+
+╔══════════════════════════════════════════════════════════════════╗
+║                  DEPLOYMENT FLOWCHART                            ║
+║              Mula GitHub hanggang Live Website                   ║
+╚══════════════════════════════════════════════════════════════════╝
+
+
+        START HERE
+            │
+            ▼
+    ┏━━━━━━━━━━━━━━━┓
+    ┃ STEP 1: GITHUB ┃
+    ┗━━━━━━━━━━━━━━━┛
+            │
+            ├──► Create account (github.com)
+            │
+            ├──► Create new repository
+            │    • Name: scholar-system
+            │    • Public, no README
+            │
+            ├──► Upload all files
+            │    ⚠️ EXCEPT: venv/, *.db, __pycache__
+            │
+            ├──► Commit changes
+            │
+            ▼
+        ✅ Files sa GitHub!
+            │
+            │
+            ▼
+    ┏━━━━━━━━━━━━━━━━━━━━━┓
+    ┃ STEP 2: PYTHONANYWHERE ┃
+    ┗━━━━━━━━━━━━━━━━━━━━━┛
+            │
+            ├──► 2A: ACCOUNT SETUP
+            │    └──► pythonanywhere.com
+            │         • Sign up (FREE)
+            │         • Verify email
+            │         • Login
+            │
+            ├──► 2B: BASH CONSOLE
+            │    │
+            │    ├──► Open Bash console
+            │    │
+            │    ├──► Clone repository
+            │    │    $ git clone https://github.com/YOU/scholar-system.git
+            │    │    $ cd scholar-system
+            │    │
+            │    ├──► Setup virtual environment
+            │    │    $ python3.10 -m venv venv
+            │    │    $ source venv/bin/activate
+            │    │
+            │    ├──► Install packages
+            │    │    $ pip install -r requirements_production.txt
+            │    │    ⏱️ Wait 2-3 minutes
+            │    │
+            │    ├──► Create folders
+            │    │    $ mkdir -p static/uploads/{profiles,documents,attachments}
+            │    │    $ chmod 755 static/uploads -R
+            │    │
+            │    ├──► Initialize database
+            │    │    $ python init_db.py
+            │    │
+            │    └──► Create admin account
+            │         $ python
+            │         >>> (paste admin creation code)
+            │         >>> exit()
+            │
+            ├──► 2C: WEB CONFIGURATION
+            │    │
+            │    ├──► Web tab → Add new web app
+            │    │    • Manual configuration
+            │    │    • Python 3.10
+            │    │
+            │    ├──► Edit WSGI file
+            │    │    • Click WSGI config link
+            │    │    • DELETE all content
+            │    │    • Paste new WSGI code
+            │    │    • Change "yourusername" 2x
+            │    │    • SAVE
+            │    │
+            │    ├──► Set Virtualenv
+            │    │    • Enter: /home/USER/scholar-system/venv
+            │    │
+            │    └──► Configure Static Files
+            │         • URL: /static
+            │         • Dir: /home/USER/scholar-system/static
+            │
+            └──► 2D: LAUNCH
+                 │
+                 ├──► Click green RELOAD button
+                 │
+                 ├──► Wait 10 seconds
+                 │
+                 └──► Click your URL
+                      ▼
+            ┏━━━━━━━━━━━━━━━━━━━┓
+            ┃  🎉 WEBSITE LIVE!  ┃
+            ┗━━━━━━━━━━━━━━━━━━━┛
+                      │
+                      ▼
+              ┏━━━━━━━━━━━━━┓
+              ┃   TESTING    ┃
+              ┗━━━━━━━━━━━━━┛
+                      │
+                      ├──► Login (admin / Admin123!)
+                      ├──► Test dashboard
+                      ├──► Test features
+                      └──► Share URL!
+                      
+                      ▼
+              ┏━━━━━━━━━━━━━┓
+              ┃   SUCCESS!   ┃
+              ┗━━━━━━━━━━━━━┛
+
+
+╔══════════════════════════════════════════════════════════════════╗
+║                        TROUBLESHOOTING                           ║
+╚══════════════════════════════════════════════════════════════════╝
+
+    Error: "Something went wrong"
+            │
+            ├──► Check Error log (Web tab)
+            │
+            ├──► Common issues:
+            │    • Wrong username in WSGI
+            │    • Virtualenv path incorrect
+            │    • Missing packages
+            │
+            └──► Solution:
+                 • Re-check WSGI file
+                 • Reinstall packages
+                 • Click Reload
+
+
+    Error: "ModuleNotFoundError"
+            │
+            └──► $ pip install <package-name>
+                 Then: Reload
+
+
+    Error: No CSS/styling
+            │
+            └──► Check Static files mapping
+                 • URL: /static (with slash)
+                 • Path must be absolute
+
+
+    Error: Database error
+            │
+            └──► $ python init_db.py
+                 Create admin again
+                 Then: Reload
+
+
+╔══════════════════════════════════════════════════════════════════╗
+║                      TOTAL TIME: ~15 MINUTES                     ║
+║                                                                  ║
+║  GitHub Upload: 5 min                                            ║
+║  PythonAnywhere Setup: 10 min                                    ║
+╚══════════════════════════════════════════════════════════════════╝
+
+
+IMPORTANT REMINDERS:
+═══════════════════════════════════════════════════════════════════
+
+⚠️  Change "yourusername" sa WSGI file! (2 places)
+⚠️  Change "yourusername" sa virtualenv path!
+⚠️  Change "yourusername" sa static files path!
+⚠️  Click RELOAD button after every change!
+⚠️  Keep your admin password safe!
+
+✅  Free tier = 500MB storage
+✅  Good for 100-200 users per day
+✅  Always HTTPS (secure)
+✅  No credit card needed!
+
+
+YOUR CREDENTIALS:
+═══════════════════════════════════════════════════════════════════
+
+GitHub URL:     https://github.com/_________/scholar-system
+PythonAnywhere: ___________________________.pythonanywhere.com
+Admin Login:    admin / Admin123!
+
+
+═══════════════════════════════════════════════════════════════════
+            🎊 READY TO DEPLOY? FOLLOW THE FLOW! 🚀
+═══════════════════════════════════════════════════════════════════
+

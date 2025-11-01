@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 text-pink">
+        <i class="fas fa-file-alt me-2"></i>Application Details
+    </h1>
+    <div>
+        {% if current_user.role in ['admin', 'super_admin'] %}
+        <a href="{{ url_for('manage_applications') }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-2"></i>Back to Manage Applications
+        </a>
+        {% else %}
+        <a href="{{ url_for('tracker') }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left me-2"></i>Back to Tracker
+        </a>
+        {% endif %}
+        {% if current_user.role in ['admin', 'super_admin'] %}
+        <button class="btn btn-outline-pink" data-bs-toggle="modal" data-bs-target="#statusModal">
+            <i class="fas fa-edit me-2"></i>Update Status
+        </button>
+        {% endif %}
+        {% if application.user_id == current_user.id and application.status == 'pending' %}
+        <a href="{{ url_for('edit_application', application_id=application.id) }}" class="btn btn-outline-primary">
+            <i class="fas fa-edit me-2"></i>Edit Application
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Application Information -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-pink">
+                    Application #{{ application.id }}
+                </h5>
+                <span class="badge 
+                    {% if application.status == 'approved' %}bg-success
+                    {% elif application.status == 'rejected' %}bg-danger
+                    {% elif application.status == 'under_review' %}bg-warning
+                    {% else %}bg-secondary{% endif %}">
+                    {{ application.status|title }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-pink border-bottom pb-2">Applicant Information</h6>
+                        <p><strong>Name:</strong> {{ application.user.first_name }} {{ application.user.last_name }}{% if application.user.name_extension %} {{ application.user.name_extension }}{% endif %}</p>
+                        <p><strong>Contact:</strong> {{ application.user.contact_number }}</p>
+                        <p><strong>Email:</strong> {{ application.user.email }}</p>
+                        <p><strong>Address:</strong> {{ format_address(application.user) }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-pink border-bottom pb-2">Application Details</h6>
+                        <p><strong>Program:</strong> {{ application.program }}</p>
+                        <p><strong>School:</strong> {{ application.school }}</p>
+                        <p><strong>Course:</strong> {{ application.course }}</p>
+                        <p><strong>Year Level:</strong> {{ application.year_level }}</p>
+                        <p><strong>GPA:</strong> {{ application.gpa }}</p>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h6 class="text-pink border-bottom pb-2">Family Information</h6>
+                        {% set guardian_full = (application.user.guardian_first_name ~ ' ' ~ (application.user.guardian_middle_name or '') ~ ' ' ~ (application.user.guardian_last_name or '')) | trim %}
+                        {% set father_full = (application.user.father_first_name ~ ' ' ~ (application.user.father_middle_name or '') ~ ' ' ~ (application.user.father_last_name or '')) | trim %}
+                        {% set mother_full = (application.user.mother_first_name ~ ' ' ~ (application.user.mother_middle_name or '') ~ ' ' ~ (application.user.mother_last_name or '')) | trim %}
+                        {% set default_parent = guardian_full if application.user.guardian_first_name else father_full if application.user.father_first_name else mother_full %}
+                        {% set default_contact = application.user.guardian_contact if application.user.guardian_first_name else application.user.father_contact if application.user.father_first_name else application.user.mother_contact %}
+                        <p><strong>Parent/Guardian:</strong> {{ default_parent }}</p>
+                        <p><strong>Parent Contact:</strong> {{ default_contact }}</p>
+                        <p><strong>Family Income:</strong> {{ application.family_income }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-pink border-bottom pb-2">Timeline</h6>
+                        <p><strong>Applied:</strong> {{ application.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        <p><strong>Last Updated:</strong> {{ application.updated_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        {% if application.batch %}
+                        <p><strong>Batch:</strong> {{ application.batch.name }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if application.remarks %}
+                <div class="mt-3 alert alert-info">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Remarks</h6>
+                    {{ application.remarks }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-pink">
+                    <i class="fas fa-folder me-2"></i>Submitted Documents
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if application.documents %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Document Type</th>
+                                <th>File Name</th>
+                                <th>Uploaded</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for document in application.documents %}
+                            <tr>
+                                <td>{{ document.document_type }}</td>
+                                <td>{{ document.original_filename }}</td>
+                                <td>{{ document.uploaded_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('uploaded_file', folder='documents', filename=document.filename) }}" 
+                                       class="btn btn-sm btn-outline-pink" target="_blank">
+                                        <i class="fas fa-download me-1"></i>Download
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No documents submitted.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Status Timeline -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-pink">
+                    <i class="fas fa-history me-2"></i>Status Timeline
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-point bg-pink"></div>
+                        <div class="timeline-content">
+                            <strong>Application Submitted</strong>
+                            <small class="text-muted d-block">{{ application.created_at.strftime('%B %d, %Y') }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {% if application.status in ['under_review', 'approved', 'rejected'] %}completed{% endif %}">
+                        <div class="timeline-point {% if application.status in ['under_review', 'approved', 'rejected'] %}bg-pink{% endif %}"></div>
+                        <div class="timeline-content">
+                            <strong>Under Review</strong>
+                            <small class="text-muted d-block">
+                                {% if application.status in ['under_review', 'approved', 'rejected'] %}
+                                    Review in progress
+                                {% else %}
+                                    Pending
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item {% if application.status in ['approved', 'rejected'] %}completed{% endif %}">
+                        <div class="timeline-point {% if application.status in ['approved', 'rejected'] %}bg-pink{% endif %}"></div>
+                        <div class="timeline-content">
+                            <strong>Decision Made</strong>
+                            <small class="text-muted d-block">
+                                {% if application.status in ['approved', 'rejected'] %}
+                                    {{ application.updated_at.strftime('%B %d, %Y') }}
+                                {% else %}
+                                    Pending
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    
+                    {% if application.status == 'approved' %}
+                    <div class="timeline-item">
+                        <div class="timeline-point"></div>
+                        <div class="timeline-content">
+                            <strong>Payout Processing</strong>
+                            <small class="text-muted d-block">Next step</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-pink">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('messages') }}?compose={{ application.user.id }}" 
+                       class="btn btn-outline-pink text-start">
+                        <i class="fas fa-envelope me-2"></i>Message Applicant
+                    </a>
+                    {% if current_user.role in ['admin', 'super_admin'] %}
+                    <button class="btn btn-outline-pink text-start" data-bs-toggle="modal" data-bs-target="#statusModal">
+                        <i class="fas fa-edit me-2"></i>Update Status
+                    </button>
+                    <a href="#" class="btn btn-outline-pink text-start">
+                        <i class="fas fa-print me-2"></i>Print Application
+                    </a>
+                    {% endif %}
+                    {% if application.user_id == current_user.id %}
+                    <a href="{{ url_for('tracker') }}" class="btn btn-outline-pink text-start">
+                        <i class="fas fa-chart-line me-2"></i>View All Applications
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Payout History -->
+        {% if application.payouts %}
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 text-pink">
+                    <i class="fas fa-money-bill-wave me-2"></i>Payout History
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for payout in application.payouts %}
+                <div class="border-bottom pb-2 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>₱{{ "%.2f"|format(payout.amount) }}</strong>
+                        <span class="badge 
+                            {% if payout.status == 'completed' %}bg-success
+                            {% elif payout.status == 'pending' %}bg-warning
+                            {% else %}bg-danger{% endif %}">
+                            {{ payout.status|title }}
+                        </span>
+                    </div>
+                    <small class="text-muted">{{ payout.payout_date.strftime('%B %d, %Y') }}</small>
+                    {% if payout.remarks %}
+                    <div class="mt-1">
+                        <small class="text-muted">{{ payout.remarks }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Status Update Modal (Admin Only) -->
+{% if current_user.role in ['admin', 'super_admin'] %}
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-pink text-white">
+                <h5 class="modal-title" id="statusModalLabel">Update Application Status</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('update_application_status', application_id=application.id) }}" id="statusForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="status" class="form-label fw-bold">Status</label>
+                        <select class="form-select" id="status" name="status" required onchange="toggleBatchSelection()">
+                            <option value="pending" {% if application.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="under_review" {% if application.status == 'under_review' %}selected{% endif %}>Under Review</option>
+                            <option value="approved" {% if application.status == 'approved' %}selected{% endif %}>Approved</option>
+                            <option value="rejected" {% if application.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="batchSelection" style="display: none;">
+                        <label for="batch_id" class="form-label fw-bold">Assign to Batch</label>
+                        <select class="form-select" id="batch_id" name="batch_id">
+                            <option value="">Select Batch</option>
+                            {% for batch in batches %}
+                            <option value="{{ batch.id }}" {% if application.batch_id == batch.id %}selected{% endif %}>{{ batch.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Choose which batch to assign the approved applicant to.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="remarks" class="form-label fw-bold">Remarks</label>
+                        <textarea class="form-control" id="remarks" name="remarks" rows="4"
+                                  placeholder="Add any remarks or notes...">{{ application.remarks or '' }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-pink">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-point {
+    position: absolute;
+    left: -30px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #dee2e6;
+    border: 2px solid #fff;
+}
+
+.timeline-item.completed .timeline-point {
+    background-color: var(--primary-pink);
+}
+
+.timeline-content {
+    padding-bottom: 10px;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 17px;
+    bottom: -10px;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+.timeline-item.completed:not(:last-child)::after {
+    background-color: var(--primary-pink);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize batch selection visibility
+    toggleBatchSelection();
+
+    // Status form submission
+    const statusForm = document.getElementById('statusForm');
+    if (statusForm) {
+        statusForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            fetch(this.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    } else {
+                        location.reload();
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        });
+    }
+});
+
+// Toggle batch selection based on status
+function toggleBatchSelection() {
+    const status = document.getElementById('status').value;
+    const batchSelection = document.getElementById('batchSelection');
+
+    if (status === 'approved') {
+        batchSelection.style.display = 'block';
+    } else {
+        batchSelection.style.display = 'none';
+        document.getElementById('batch_id').value = '';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCC. SHERRY ANN D. BOLISAY - PUNONG BAYAN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a3a8f 0%, #2a5ca0 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        nav {
+            background-color: #0d2a6b;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        .nav-menu li {
+            margin: 0 10px;
+        }
+        
+        .nav-menu li a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            display: block;
+            font-weight: 500;
+        }
+        
+        .nav-menu li a:hover, 
+        .nav-menu li a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+        
+        .hero-image {
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            background: linear-gradient(45deg, #e0e0e0, #f0f0f0);
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 3px solid #1a3a8f;
+        }
+        
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .image-placeholder {
+            color: #666;
+            font-style: italic;
+            font-size: 1.1rem;
+            padding: 2rem;
+        }
+        
+        .content {
+            background-color: white;
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-top: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        h2 {
+            font-size: 2rem;
+            color: #1a3a8f;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid #1a3a8f;
+            padding-bottom: 0.5rem;
+        }
+        
+        p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        footer {
+            background-color: #0d2a6b;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .nav-menu li {
+                margin: 5px 0;
+                width: 80%;
+                text-align: center;
+            }
+            
+            .nav-menu li a {
+                padding: 12px;
+                font-size: 1.1rem;
+            }
+            
+            .hero-image {
+                height: 250px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.6rem;
+            }
+            
+            .content {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HOME SECTION -->
+    <section id="home-section">
+        <header>
+            <h1>KCC. SHERRY ANN D. BOLISAY</h1>
+            <p>PUNONG BAYAN</p>
+            <p>GENERAL TINIO, NUEVA ECIJA</p>
+        </header>
+    </section>
+    
+    <nav>
+        <ul class="nav-menu">
+            <li><a href="#home-section" class="nav-link active" data-target="home-section">Home</a></li>
+            <li><a href="#about-section" class="nav-link" data-target="about-section">About</a></li>
+            <li><a href="#accomplishments-section" class="nav-link" data-target="accomplishments-section">Accomplishments</a></li>
+            <li><a href="#gallery-section" class="nav-link" data-target="gallery-section">Gallery</a></li>
+            <li><a href="#contact-section" class="nav-link" data-target="contact-section">Contact</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <section class="hero">
+            <div class="hero-image">
+                <!-- PALITAN MO ITO NG ACTUAL IMAGE -->
+                <div class="image-placeholder">
+                    [Landscape photo of Sherry Ann D. Bolisay]<br>
+                    <small>Ilagay ang picture ni Sherry dito</small>
+                </div>
+            </div>
+            <h2>UNANG BABAENG PUNONG BAYAN</h2>
+            <p><strong>sa Bayan ng General Tinio, Nueva Ecija</strong></p>
+        </section>
+        
+        <!-- ABOUT SECTION -->
+        <section id="about-section" class="content">
+            <h2>Tungkol Kay KCC. Sherry Ann D. Bolisay</h2>
+            <p>Ang unang babaeng Punong Bayan ng General Tinio, Nueva Ecija. Naglilingkod para sa ikauunlad at ikabubuti ng bayan.</p>
+            <p>Isang dedikadong lingkod-bayan na may malasakit sa mamamayan at may malawak na pangarap para sa General Tinio.</p>
+        </section>
+        
+        <!-- ACCOMPLISHMENTS SECTION -->
+        <section id="accomplishments-section" class="content">
+            <h2>Mga Nagawa at Programa</h2>
+            <p>Ipinagmamalaki ang mga natapos na proyekto at patuloy na isinasagawang programa para sa bayan.</p>
+            <p>Nakatuon sa pag-unlad ng agrikultura, edukasyon, kalusugan, at imprastraktura.</p>
+        </section>
+        
+        <!-- GALLERY SECTION -->
+        <section id="gallery-section" class="content">
+            <h2>Gallery</h2>
+            <p>Mga larawan ng mga aktibidad, proyekto, at pangyayari sa bayan ng General Tinio.</p>
+        </section>
+        
+        <!-- CONTACT SECTION -->
+        <section id="contact-section" class="content">
+            <h2>Makipag-ugnayan</h2>
+            <p><strong>Opisina ng Punong Bayan:</strong></p>
+            <p>Municipal Hall, General Tinio, Nueva Ecija</p>
+            <p><strong>Telepono:</strong> (02) 8XXX-XXXX</p>
+            <p><strong>Email:</strong> mayor.sherrybolisay@generaltinio.gov.ph</p>
+        </section>
+    </div>
+    
+    <footer>
+        <p>&copy; 2023 Opisina ni KCC. Sherry Ann D. Bolisay. Lahat ng Karapatan ay Nakalaan.</p>
+    </footer>
+
+    <script>
+        // SIMPLE AND RELIABLE NAVIGATION
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            // Function to handle navigation
+            function handleNavigation(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('data-target');
+                const targetSection = document.getElementById(targetId);
+                
+                if (targetSection) {
+                    // Remove active class from all links
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Smooth scroll to target section
+                    window.scrollTo({
+                        top: targetSection.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    console.log('Navigating to:', targetId); // For debugging
+                }
+            }
+            
+            // Add click event to all navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', handleNavigation);
+            });
+            
+            // Update active link on scroll
+            window.addEventListener('scroll', function() {
+                const sections = document.querySelectorAll('section[id]');
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-target') === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            // Force home link to work
+            const homeLink = document.querySelector('[data-target="home-section"]');
+            homeLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+                
+                // Update active class
+                navLinks.forEach(link => link.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

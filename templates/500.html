@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+        <div class="card shadow border-0">
+            <div class="card-body py-5">
+                <i class="fas fa-bug fa-5x text-danger mb-4"></i>
+                <h1 class="display-4 text-pink mb-3">500</h1>
+                <h2 class="mb-4">Internal Server Error</h2>
+                <p class="lead text-muted mb-4">
+                    Something went wrong on our end. We're working to fix it.
+                </p>
+                
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-8">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>What to do now:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Try refreshing the page</li>
+                                <li>Wait a few minutes and try again</li>
+                                <li>Clear your browser cache and cookies</li>
+                                <li>If the problem persists, contact support</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <button onclick="location.reload()" class="btn btn-pink btn-lg">
+                        <i class="fas fa-redo me-2"></i>Refresh Page
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-pink btn-lg">
+                        <i class="fas fa-home me-2"></i>Go Home
+                    </a>
+                    <a href="mailto:support@scholarngbayan.com" class="btn btn-outline-danger btn-lg">
+                        <i class="fas fa-envelope me-2"></i>Report Issue
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technical Details (for admins) -->
+        {% if current_user.is_authenticated and current_user.role in ['admin', 'super_admin'] %}
+        <div class="card mt-4 border-0 bg-light">
+            <div class="card-body">
+                <h5 class="text-pink mb-3">
+                    <i class="fas fa-tools me-2"></i>Technical Information
+                </h5>
+                <div class="text-start">
+                    <p><strong>Error Type:</strong> Internal Server Error (500)</p>
+                    <p><strong>Timestamp:</strong> {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    <p><strong>User Agent:</strong> <small class="text-muted">{{ request.headers.get('User-Agent', 'Unknown') }}</small></p>
+                    <p><strong>Request URL:</strong> <small class="text-muted">{{ request.url }}</small></p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Contact Information -->
+        <div class="card mt-4 border-0">
+            <div class="card-body text-center">
+                <h5 class="text-pink mb-3">Need Immediate Help?</h5>
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-around">
+                            <div class="text-center">
+                                <i class="fas fa-phone fa-2x text-pink mb-2"></i>
+                                <p class="mb-1"><strong>Phone</strong></p>
+                                <p class="text-muted small">+63 912 345 6789</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-envelope fa-2x text-pink mb-2"></i>
+                                <p class="mb-1"><strong>Email</strong></p>
+                                <p class="text-muted small">support@scholarngbayan.com</p>
+                            </div>
+                            <div class="text-center">
+                                <i class="fas fa-clock fa-2x text-pink mb-2"></i>
+                                <p class="mb-1"><strong>Hours</strong></p>
+                                <p class="text-muted small">Mon-Fri, 8AM-5PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
